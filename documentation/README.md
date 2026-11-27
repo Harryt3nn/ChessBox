@@ -4,6 +4,12 @@ ChessBox is a free desktop app for chess training, built around your own opening
 
 It is a personal project by Harry Tennant, a computer science student at Newcastle University. It was built to train with, and to learn system design, desktop development and self-hosting.
 
+## Status
+
+**Version 1.0 is feature complete.** Every part of the first release works end to end: the home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page.
+
+Before a public launch, the work now is post-MVP features, a restyle and a round of security testing. See [Roadmap](#roadmap). There is no packaged installer yet, so for now ChessBox runs from source.
+
 ## Why it exists
 
 Many of the training tools I wanted are paywalled, and the free ones are spread across many sites that each do one thing. ChessBox puts the tools I use in one place, driven by my own game data.
@@ -32,10 +38,26 @@ The graph model comes from [chessgraph.net](https://chessgraph.net), which repre
 - Drills positions from your deviations, from lines you rarely reach and from lines you know well, as short move sequences on a board with no analysis.
 - Schedules reviews with FSRS, the spaced-repetition algorithm also available in Anki.
 - Three modes: Focused, Mistakes only and Random, limited to one opening branch or the whole repertoire.
+- Open any answered drill in the analysis board to look at the line.
 
-**Accounts**
+**Accounts and imports**
 - Sign up and sign in, with the session stored encrypted by the operating system.
 - Link your Lichess and Chess.com usernames, and change your username or password from one settings page.
+- Import your blitz and rapid games from both sites. A Lichess import that stalls gives up, keeps the games it already saved and tells you how many.
+
+## How it works
+
+```
+React renderer (sandboxed)  ──IPC──▶  Electron main  ──▶  files in %APPDATA%/ChessBox/ChessBox-data/
+        │                                   └──▶  Lichess and Chess.com public APIs (game imports)
+        └──tRPC over Tailscale──▶  Fastify API  ──▶  PostgreSQL (accounts only)
+```
+
+- **Local first.** Repertoires, games, Novelty Finder results and WeakPoints schedules are files on your machine. The server only handles accounts.
+- **Analysis runs on your machine.** The graph walk and Stockfish both run in the desktop app, so a full check of 4,396 games took 22 s in the dev app (measured 2026-11).
+- **Untrusted input is checked twice.** The renderer is sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file before it touches the disk.
+
+The full picture, including the data formats, is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Tech stack
 
@@ -48,8 +70,6 @@ The graph model comes from [chessgraph.net](https://chessgraph.net), which repre
 | Hosting | Docker Compose on a Raspberry Pi 5, reached over Tailscale |
 | Tests | Vitest, for both the desktop app and the API |
 
-Analysis runs on your machine. The server only handles accounts, so your repertoires and games stay on disk under `%APPDATA%/ChessBox/ChessBox-data/`.
-
 The API lives in a separate repository, [ChessBox-Server](https://github.com/Harryt3nn/ChessBox-Server). It is included here as a git submodule at `vendor/chessbox-server`, so the desktop app gets full tRPC type inference from the server's router.
 
 ## Repository layout
@@ -57,14 +77,14 @@ The API lives in a separate repository, [ChessBox-Server](https://github.com/Har
 ```
 ChessBox/
 ├── apps/desktop/            Electron app (main process, preload, React renderer)
-├── documentation/           This README, architecture, roadmap, legal
+├── documentation/           This README, architecture, privacy, legal
 ├── vendor/chessbox-server/  API + shared schemas (git submodule)
 └── tsconfig.json            Shared TypeScript config, incl. the @chessbox/shared path mapping
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and [CHESSBOX_MASTER.md](CHESSBOX_MASTER.md) for the design notes.
-
 ## Getting started
+
+You need Git and Node.js 20 or newer (ChessBox is developed on Node 24). The API also needs Docker.
 
 ### Clone with the submodule
 
@@ -129,12 +149,34 @@ Copy-Item -Recurse ..\..\node_modules\electron .\node_modules\electron
 ## Security
 
 - Passwords are hashed with Argon2id, and login takes the same time whether or not the username exists.
-- Sessions are JWTs, stored on disk encrypted by the operating system. Changing your password signs out your other devices.
+- Sessions are JWTs that last 3 days, stored on disk encrypted by the operating system.
 - Login and registration are rate-limited, and browsers can only call the API from an allow-list of origins (CORS).
 - The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file.
 - The API is meant to be reached only over Tailscale, and the database is never exposed outside its Docker network.
 
 The full list is in the Security section of [ARCHITECTURE.md](ARCHITECTURE.md#security).
+
+## Roadmap
+
+**Before launch: testing and hardening**
+- A penetration-test pass over the API and the desktop app. Most items are checked; the fixes so far (including a pinned JWT algorithm) wait on the next server deploy.
+- Changing your password signs out your other devices. Built and tested on the server, deploying with the same update.
+- Electron locked down further: only clipboard access allowed, and every IPC call checked to come from the app's own page.
+- A stricter Content Security Policy for packaged builds, and the Stockfish licence text shipped with them.
+- Server dependency updates and a move from Node 20 to Node 22.
+
+**Before launch: features**
+- Delete imported games, one at a time or in bulk, with the matching Novelty Finder results cleaned up.
+- Use the strongest Stockfish: a native engine you download and set in Settings, or open a position on Lichess.
+- Delete your account from inside the app.
+- A full restyle to an art deco look.
+
+**After launch**
+- Google sign-in.
+- Statistics per repertoire and overall, including Chess.com game-review data.
+- Explanations for engine moves, with no paid API.
+- More than one acceptable reply per position, so a sound move outside your prep isn't marked as a mistake.
+- A tournament mode and an endgame trainer.
 
 ## Credits
 
