@@ -18,12 +18,14 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
 .toggle {
   position: relative;
+  flex-shrink: 0;
   width: 34px;
   height: 18px;
   background: var(--color-void);

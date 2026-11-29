@@ -227,8 +227,10 @@
   color: var(--color-text-tertiary);
 }
 
+/* max-width 0 + width 100%: the line takes the table's spare width and ellipsises, instead of widening the page */
 .line-cell {
-  max-width: 420px;
+  max-width: 0;
+  width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

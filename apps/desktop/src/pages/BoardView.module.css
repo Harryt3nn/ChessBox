@@ -155,15 +155,16 @@
 .moveNav {
   display: flex;
   gap: 8px;
-  justify-content: center;
 }
 
 .navArrow {
+  flex: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   background: none;
   border: 1px solid var(--color-border);
-  padding: 8px 14px;
+  padding: 8px 0;
   cursor: pointer;
   color: var(--color-amber);
 }
@@ -180,8 +181,10 @@
 }
 
 /* Import / Export / Flip / Reset row */
+/* the board is a fixed 560px, so at small window widths the panel is narrow and the row wraps to two lines */
 .boardPanelActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
