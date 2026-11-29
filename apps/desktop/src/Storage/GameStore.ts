@@ -14,6 +14,8 @@ const GAME_KEY = /^(lichess|chesscom):[A-Za-z0-9_-]{1,64}$/;
 const ACCOUNT = /^(lichess|chesscom)\/[A-Za-z0-9_-]{1,50}$/;
 // (TUNE) D49
 export const MAX_KEYS_PER_DELETE = 10_000;
+// (TUNE) files read at once by games:list: all 8,332 of a real account at once fails with EMFILE on Windows
+const READ_AT_ONCE = 64;
 
 export interface AccountSummary {
   account: string; // "<site>/<username>"
@@ -30,12 +32,15 @@ export async function listGameAccounts(): Promise<AccountSummary[]> {
 
 /** one account's games from their PGN headers, newest first */
 export async function listAccountGames(account: unknown): Promise<GameRow[]> {
-  const games = (await listGames()).filter(g => g.account === checkAccount(account));
-  const rows = await Promise.all(games.map(async game => {
-    const tags = readTags(await fs.promises.readFile(game.file, "utf8"));
-    const { white, black, result, playedAt } = gameInfo(tags);
-    return { key: game.key, white, black, result, playedAt };
-  }));
+  const name = checkAccount(account);
+  const games = (await listGames()).filter(g => g.account === name);
+  const rows: GameRow[] = [];
+  for (let i = 0; i < games.length; i += READ_AT_ONCE) {
+    rows.push(...await Promise.all(games.slice(i, i + READ_AT_ONCE).map(async game => {
+      const { white, black, result, playedAt } = gameInfo(readTags(await fs.promises.readFile(game.file, "utf8")));
+      return { key: game.key, white, black, result, playedAt };
+    })));
+  }
   return rows.sort((a, b) => b.playedAt - a.playedAt);
 }
 
