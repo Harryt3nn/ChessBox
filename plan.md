@@ -46,6 +46,9 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D41: Random drills: random your-move position, play your next N (default 5) moves forward.
 - D44: Lanes are Lead, Features, UI, Security (Harry's 2.0 split); D42's review rules stay. Numbering replaced by D55.
 - D55: Lane numbers: A1 Lead, A2 UI, A3 Security, A4 Features (2026-11-29).
+- D56 (Planned): `games:list(account)` returns the whole account; Settings pages it.
+- D57 (Planned): one busy lock for imports, Novelty runs, game deletes and verdict saves; second comer is told ChessBox is busy.
+- D58 (Planned): no multi-threaded WASM Stockfish; native Stockfish (D50) is the speed path.
 - D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
 - D52 (Planned): Server yes + token not saved → action counts as done, warning toast.
@@ -61,7 +64,6 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D13: A saved session is cleared only when the server answers `UNAUTHORIZED` or `NOT_FOUND` (deleted account); unreachable / erroring server → stay signed in, toast, local features keep working.
 
 **Pending / Unconfirmed** (*not decided*; each with the condition that decides it):
-- **Multi-threaded Stockfish (D14):** single-threaded for now (Harry, 2026-11-24). *Decide when Harry's D38 timing lands: if the 147-check pass is too slow, move the full verdict engine to an `app://` scheme with COOP/COEP (~5× nps at 4 threads, measured).*
 - Deadline: MVP deadline is soon, no fixed date (Harry 2026-11-29: "assume MVP deadline is soon and just get as much done as possible"). *Set a date if one appears.*
 
 **Active gates** (date · what must work · what we fall back to if it doesn't):

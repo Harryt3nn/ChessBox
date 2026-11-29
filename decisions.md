@@ -517,3 +517,31 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** Harry renumbers again.
 - **Evidence:** n/a.
 - **One-liner:** Same four lanes, new numbers: 2 UI, 3 security, 4 features.
+
+### D56 · contract · The game list comes back whole; Settings pages it: Status: Planned · Updated: 2026-11-29
+- **Decision:** Harry ("go with what you think is best", 2026-11-29, on A4's 🟠 1 for T44): `games:accounts()` → `[{account, count}]`; `games:list(account)` → every game in that account as `[{key, white, black, result, playedAt}]`, newest first. The Settings page does the 50-per-page split (D49) and select-all itself.
+- **Why:** the cost is reading each file's headers, which paging in main would repeat on every page turn; one call keeps the contract simple.
+- **Alternatives rejected:** main returns one page at a time `{games, total}` (re-reads or needs a cache; select-all needs another call).
+- **Trade-off / risk:** the whole list crosses IPC at once (chesscom/Harry_Tennant holds 8,332 games).
+- **Revisit if:** A4's `games:list` timing on 8,332 files is slow (D49's revisit).
+- **Evidence:** TBD (A4 measuring 8,332 and 4,396 files on a copy).
+- **One-liner:** Main hands over the whole game list; the page does the paging.
+
+### D57 · failure modes · One busy lock for imports, Novelty runs, deletes and verdict saves: Status: Planned · Updated: 2026-11-29
+- **Decision:** Harry ("go with what you think is best", 2026-11-29, on A4's 🟠 2 for T44): imports, `novelty:run`, both game deletes and `novelty:update` share one busy lock in main. Whichever comes second is refused with "ChessBox is busy: <what>, try again when it finishes." Extends D49 (deletes refuse while a run or import is going) to the other direction. Also accepted, A4's stated assumptions: duplicate keys count once; `deleted` = keys with a file removed, `notFound` = keys with none; deleting a missing account folder returns `{deleted: 0}`; a game imported under two accounts stays in novelty results only if the other account still counts for that repertoire; an `accounts` list emptied by a delete stays `[]` (none ticked), never "all".
+- **Why:** without it an import, a run, or a verdict save mid-delete can write deleted games back, breaking D49's "deleted means deleted".
+- **Alternatives rejected:** queue verdict saves behind a delete (more state for a gap of milliseconds); only D49's one-way refusal (the races stay).
+- **Trade-off / risk:** a background verdict save during a delete fails and shows an error; D38's background check retries unchecked deviations on its next pass.
+- **Revisit if:** deletes take long enough that refused saves become noticeable.
+- **Evidence:** TBD (delete time, measure in T44).
+- **One-liner:** Only one of import, run, delete or verdict save at a time; the second is told ChessBox is busy.
+
+### D58 · engine · No multi-threaded WASM Stockfish; native Stockfish (D50) is the speed path: Status: Planned · Updated: 2026-11-29
+- **Decision:** Harry ("go with what you think is best", 2026-11-29): close D14's Pending item. Verdicts stay on single-threaded WASM until F2's native Stockfish (D50) lands; multi-threaded WASM is not built.
+- **Why:** native uses every core at full speed and needs no cross-origin isolation headers on every page; at ~4 s per check, 2,627 deviations take ~3 h single-threaded, which F2 fixes.
+- **Alternatives rejected:** multi-threaded WASM via an `app://` scheme with COOP/COEP (~5× nps at 4 threads, measured; changes how every page loads); several single-threaded workers in parallel (kept as the fallback if F2 slips).
+- **Trade-off / risk:** until F2, the background check stays slow on big accounts.
+- **Revisit if:** F2 slips, or the native process is unreliable on Windows.
+- **Evidence:** ~4 s per verdict at depth 18 (📊 Latest).
+- **One-liner:** Speed comes from a real native Stockfish, not threads in the browser.
+
