@@ -6,9 +6,9 @@ It is a personal project by Harry Tennant, a computer science student at Newcast
 
 ## Status
 
-**The first version is feature complete.** The home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page all work end to end.
+**The first version is feature complete.** The home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page all work end to end, in an art deco look of black lacquer, card-table green and brass.
 
-The work now is a restyle, security hardening and a few more features before launch. See [Coming soon](#coming-soon). There is no packaged installer yet, so ChessBox runs from source.
+The work now is security hardening and a few more features before launch. See [Coming soon](#coming-soon). There is no packaged installer yet, so ChessBox runs from source.
 
 ## Why it exists
 
@@ -169,7 +169,6 @@ The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCH
 - Delete imported games, one at a time or in bulk, with the matching Novelty Finder results cleaned up.
 - Use the strongest Stockfish: a native engine you download and set in Settings, or open a position on Lichess.
 - Delete your account from inside the app.
-- A full restyle to an art deco look.
 
 **After launch**
 - Google sign-in.
@@ -183,6 +182,7 @@ The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCH
 - Repertoire graph model and import format: [chessgraph.net](https://chessgraph.net).
 - Engine: [Stockfish](https://stockfishchess.org) (GPL-3.0). Its licence text will ship with packaged releases.
 - Spaced repetition: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs).
+- Fonts: Limelight, Jost and DM Mono, under the SIL Open Font License 1.1. The licence files are in `apps/desktop/src/assets/licenses/`.
 
 ChessBox is not affiliated with or endorsed by Chess.com or Lichess. It reads public game data through their published APIs.
 

@@ -42,5 +42,6 @@ Nothing else leaves your computer. Stockfish runs on your machine.
 - The icons are Flaticon assets used under a Flaticon Premium licence. The licence files are in `apps/desktop/src/assets/licenses/`.
 - The repertoire graph model and import format come from [chessgraph.net](https://chessgraph.net).
 - Spaced repetition uses [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT).
+- The fonts are Limelight, Jost and DM Mono, under the SIL Open Font License 1.1. The licence files are in `apps/desktop/src/assets/licenses/`.
 
 ChessBox is not affiliated with or endorsed by Chess.com or Lichess.
