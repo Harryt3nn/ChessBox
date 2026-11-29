@@ -6,9 +6,9 @@ It is a personal project by Harry Tennant, a computer science student at Newcast
 
 ## Status
 
-**Version 1.0 is feature complete.** Every part of the first release works end to end: the home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page.
+**The first version is feature complete.** The home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page all work end to end.
 
-Before a public launch, the work now is post-MVP features, a restyle and a round of security testing. See [Roadmap](#roadmap). There is no packaged installer yet, so for now ChessBox runs from source.
+The work now is a restyle, security hardening and a few more features before launch. See [Coming soon](#coming-soon). There is no packaged installer yet, so ChessBox runs from source.
 
 ## Why it exists
 
@@ -57,7 +57,7 @@ React renderer (sandboxed)  ──IPC──▶  Electron main  ──▶  files 
 - **Analysis runs on your machine.** The graph walk and Stockfish both run in the desktop app, so a full check of 4,396 games took 22 s in the dev app (measured 2026-11).
 - **Untrusted input is checked twice.** The renderer is sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file before it touches the disk.
 
-The full picture, including the data formats, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+The full picture, including the data formats, is in [ARCHITECTURE.md](documentation/ARCHITECTURE.md).
 
 ## Tech stack
 
@@ -77,7 +77,7 @@ The API lives in a separate repository, [ChessBox-Server](https://github.com/Har
 ```
 ChessBox/
 ├── apps/desktop/            Electron app (main process, preload, React renderer)
-├── documentation/           This README, architecture, privacy, legal
+├── documentation/           Architecture, privacy, legal
 ├── vendor/chessbox-server/  API + shared schemas (git submodule)
 └── tsconfig.json            Shared TypeScript config, incl. the @chessbox/shared path mapping
 ```
@@ -124,7 +124,7 @@ npx --prefix apps/desktop tsc --noEmit -p tsconfig.json   # type-check, from the
 
 ### Run the API
 
-Full instructions are in [`vendor/chessbox-server/README.md`](../vendor/chessbox-server/README.md). In short:
+Full instructions are in [`vendor/chessbox-server/README.md`](vendor/chessbox-server/README.md). In short:
 
 ```bash
 cd vendor/chessbox-server
@@ -151,12 +151,12 @@ Copy-Item -Recurse ..\..\node_modules\electron .\node_modules\electron
 - Passwords are hashed with Argon2id, and login takes the same time whether or not the username exists.
 - Sessions are JWTs that last 3 days, stored on disk encrypted by the operating system.
 - Login and registration are rate-limited, and browsers can only call the API from an allow-list of origins (CORS).
-- The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file.
+- The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file, including refusing ids such as `__proto__` that could tamper with JavaScript objects.
 - The API is meant to be reached only over Tailscale, and the database is never exposed outside its Docker network.
 
-The full list is in the Security section of [ARCHITECTURE.md](ARCHITECTURE.md#security).
+The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCHITECTURE.md#security).
 
-## Roadmap
+## Coming soon
 
 **Before launch: testing and hardening**
 - A penetration-test pass over the API and the desktop app. Most items are checked; the fixes so far (including a pinned JWT algorithm) wait on the next server deploy.
@@ -186,8 +186,8 @@ The full list is in the Security section of [ARCHITECTURE.md](ARCHITECTURE.md#se
 
 ChessBox is not affiliated with or endorsed by Chess.com or Lichess. It reads public game data through their published APIs.
 
-What ChessBox stores and sends is described in [PRIVACY.md](PRIVACY.md).
+What ChessBox stores and sends is described in [PRIVACY.md](documentation/PRIVACY.md).
 
 ## License
 
-The code is MIT licensed, see [LICENSE](LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence; see [legal.md](legal.md).
+The code is MIT licensed, see [LICENSE](documentation/LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence; see [legal.md](documentation/legal.md).
