@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 import { GAMES_DIR } from "./MainStorage";
-import { listGames, readTags, scrubNovelty } from "./NoveltyRunner";
+import { listGames, readTags, scrubNovelty, type GameFile } from "./NoveltyRunner";
 import { gameInfo, type GameRecord } from "../novelty/results";
 import { alone } from "./busy";
 
@@ -52,7 +52,11 @@ export async function deleteGames(keys: unknown): Promise<{ deleted: number; not
   const wanted = new Set<string>(keys);
 
   return alone(async () => {
-    const files = (await listGames()).filter(g => wanted.has(g.key));
+    const files: GameFile[] = [];
+    for (const g of await listGames()) {
+      // listGames follows links; a linked account folder points outside games/, so its files are never ours to delete
+      if (wanted.has(g.key) && !(await fs.promises.lstat(path.dirname(g.file))).isSymbolicLink()) files.push(g);
+    }
     // results first: a crash between the two steps leaves games with no results, which a re-run rebuilds
     await scrubNovelty(key => wanted.has(key));
     await Promise.all(files.map(g => fs.promises.rm(g.file, { force: true })));

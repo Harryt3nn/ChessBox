@@ -103,6 +103,21 @@ describe('deleteGames', () => {
     expect(fs.readFileSync(path.join(DATA, 'novelty', 'rep.json'), 'utf8')).toBe(before);
   });
 
+  it('never deletes a file reached through a linked account folder', async () => {
+    const outside = path.join(dataDir, 'outside-games');
+    fs.mkdirSync(outside, { recursive: true });
+    fs.writeFileSync(path.join(outside, 'g1.pgn'), 'x');
+    fs.writeFileSync(path.join(outside, 'only.pgn'), 'x');
+    fs.symlinkSync(outside, path.join(GAMES, 'lichess', 'linked'), 'junction');
+
+    expect(await deleteGames(['lichess:g1', 'lichess:only'])).toEqual({ deleted: 1, notFound: 1 });
+    expect(fs.existsSync(path.join(outside, 'g1.pgn'))).toBe(true);
+    expect(fs.existsSync(path.join(outside, 'only.pgn'))).toBe(true);
+    expect(fs.existsSync(gamePath('lichess', 'harry', 'g1'))).toBe(false);
+    fs.unlinkSync(path.join(GAMES, 'lichess', 'linked'));
+    fs.rmSync(outside, { recursive: true });
+  });
+
   it(`refuses more than ${MAX_KEYS_PER_DELETE} keys`, async () => {
     await expect(deleteGames(Array(MAX_KEYS_PER_DELETE + 1).fill('lichess:g1'))).rejects.toThrow('Invalid game');
     expect(fs.existsSync(gamePath('lichess', 'harry', 'g1'))).toBe(true);
