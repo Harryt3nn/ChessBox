@@ -41,11 +41,16 @@ export async function adoptToken(token: string): Promise<{ saved: boolean }> {
   }
 }
 
-// best effort: the server has already refused the token, so a leftover file only means
-// the next start asks the server, gets refused and signs out anyway
-async function forgetToken() {
+// signs this run out even if the file can't be removed; false tells the caller a still-valid
+// token may sign the next start back in (a refused one just gets refused again)
+export async function forgetToken(): Promise<boolean> {
   setAuthToken(null);
-  await window.storage.clearAuthToken().catch(() => undefined);
+  try {
+    await window.storage.clearAuthToken();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // D43: the change revokes every token, this one included, so the fresh token replaces it in

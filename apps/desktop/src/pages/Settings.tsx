@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import toast from 'react-hot-toast';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@chessbox/shared/router';
-import { trpc, setAuthToken, changePassword, sessionEnded } from '../trpc';
-import { accountError, newPasswordError, SESSION_ENDED, TOKEN_NOT_SAVED } from '../account/forms';
+import { trpc, changePassword, forgetToken, sessionEnded } from '../trpc';
+import { accountError, newPasswordError, SESSION_ENDED, SIGN_OUT_NOT_SAVED, TOKEN_NOT_SAVED } from '../account/forms';
 import styles from './Settings.module.css';
 
 // one page for the account (T18): who you are, linked chess sites, change username, change password
@@ -203,8 +203,7 @@ const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
   }
 
   async function signOut() {
-    setAuthToken(null);
-    await window.storage.clearAuthToken();
+    if (!(await forgetToken())) toast.error(SIGN_OUT_NOT_SAVED, { duration: 8000 });
     onLogout();
   }
 

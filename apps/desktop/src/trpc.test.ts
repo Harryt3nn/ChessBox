@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { adoptToken, changePassword, restoreAuthToken, sessionEnded, setAuthToken, trpc } from './trpc';
+import { adoptToken, changePassword, forgetToken, restoreAuthToken, sessionEnded, setAuthToken, trpc } from './trpc';
 
 const user = { id: 'u1', username: 'harry', email: 'h@example.com', lichessName: null, chesscomName: null };
 
@@ -212,5 +212,26 @@ describe('sessionEnded (D51)', () => {
     setAuthToken(null);
     expect(await sessionEnded(err)).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('forgetToken (Settings sign out)', () => {
+  it('stops sending the token and reports the file removed', async () => {
+    setAuthToken('saved-token');
+    expect(await forgetToken()).toBe(true);
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 0)).toBeNull();
+  });
+
+  it('still signs this run out when the file cannot be removed, and says so', async () => {
+    setAuthToken('saved-token');
+    storage.clearAuthToken.mockRejectedValue(new Error('locked'));
+    expect(await forgetToken()).toBe(false);
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 0)).toBeNull();
   });
 });
