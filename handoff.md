@@ -13,6 +13,9 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-11-29 · A1 lead session (gotcha logged early)
+- **Gotchas:** every `git worktree remove --force` this session half-failed, leaving `vendor/chessbox-server/` bits in `ChessBox-wt/{contrast-fixes,reserved-ids-test,restyle-moodboard,sign-in-edge-cases,sign-out-always,test-lead}`. Cause (A3): the npm-workspace junction `node_modules/chessbox-api` (+ `@chessbox/shared`) blocks git. Fix going forward: `cmd /c rmdir` every junction before removing (TEAM.md rule 1). The leftovers wait on Harry.
+
 ## 2026-11-24 18:45 · A1 lead: 2.0 under way, usage limit hit
 - **Done:** lanes D44 (A2 Features, A3 UI, A4 Security). Merged to `main@981958d`: T30 pt1, T31 tests, csp-leftover, T36 accessibility, tidy-after-a11y. Server `main@0c25879` = T29 (D43) + pentest fixes, **not deployed**. Research Passes 2–4. Moodboard: https://claude.ai/artifact/HWpo5fazbStkTH3xZjnGES.
 - **Open branches:** `readme-rewrite@dc4d116` (A2 + A3 approved older shas; needs re-approval from all 3, merge only after the Pi deploy) · `weakpoints-open-in-board@e0db23f` (F1 groundwork, waits on Harry's a/b/c) · `reserved-ids-test` (A4, uncommitted tests, waits on 🟠 9).
