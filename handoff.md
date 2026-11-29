@@ -13,8 +13,12 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
-## 2026-11-29 · A1 lead session (gotcha logged early)
-- **Gotchas:** every `git worktree remove --force` this session half-failed, leaving `vendor/chessbox-server/` bits in `ChessBox-wt/{contrast-fixes,reserved-ids-test,restyle-moodboard,sign-in-edge-cases,sign-out-always,test-lead}`. Cause (A3): the npm-workspace junction `node_modules/chessbox-api` (+ `@chessbox/shared`) blocks git. Fix going forward: `cmd /c rmdir` every junction before removing (TEAM.md rule 1). The leftovers wait on Harry.
+## 2026-11-29 · A1 lead session · Harry stopped all 4 agents
+- **Done:** lanes renumbered (D55: A2 UI, A3 Security, A4 Features); merged T47, T42 + T43 (README at root), T37 restyle, T46, T49 → `main@e652ea7` (252 tests); D56–D58 logged (D57 narrowed after A4's finding).
+- **In progress:** T48 `electron-permissions@a08a754` (3 approvals, waits on Harry's Copy FEN / PGN click) · T44 `delete-games@87f7052` (needs re-review after A3's lstat fix) + `settings-imported-games@a3f07ce` (UI, stacked) · T50 `repertoire-tree-memory` (no edits). Nothing uncommitted anywhere; no dev app running.
+- **Next step:** read `agents/agents.md` (restart guide: per-agent resume lines, merge order T48 → T44 main → T44 UI, Harry's open items).
+- **Gotchas:** npm-workspace junctions block `git worktree remove`: `cmd /c rmdir` every junction first (TEAM.md rule 1). Six half-removed folders in `ChessBox-wt/` wait on Harry. Check the approved sha before merging.
+- **Commands to run:** `./ctx.sh sync` · `git worktree list` · `git fetch && git diff main...origin/delete-games`
 
 ## 2026-11-24 18:45 · A1 lead: 2.0 under way, usage limit hit
 - **Done:** lanes D44 (A2 Features, A3 UI, A4 Security). Merged to `main@981958d`: T30 pt1, T31 tests, csp-leftover, T36 accessibility, tidy-after-a11y. Server `main@0c25879` = T29 (D43) + pentest fixes, **not deployed**. Research Passes 2–4. Moodboard: https://claude.ai/artifact/HWpo5fazbStkTH3xZjnGES.
