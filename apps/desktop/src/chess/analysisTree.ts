@@ -254,14 +254,14 @@ export function positionStatus(fen: string): PositionStatus {
 
   if (chess.isCheckmate()) {
     const winner = chess.turn() === 'w' ? 'Black' : 'White';
-    return { text: `Checkmate — ${winner} wins`, over: true, result: winner === 'White' ? '1-0' : '0-1' };
+    return { text: `${winner} wins by checkmate`, over: true, result: winner === 'White' ? '1-0' : '0-1' };
   }
-  if (chess.isStalemate()) return { text: 'Stalemate — draw', over: true, result: '1/2-1/2' };
-  if (chess.isInsufficientMaterial()) return { text: 'Draw — insufficient material', over: true, result: '1/2-1/2' };
+  if (chess.isStalemate()) return { text: 'Draw by stalemate', over: true, result: '1/2-1/2' };
+  if (chess.isInsufficientMaterial()) return { text: 'Draw by insufficient material', over: true, result: '1/2-1/2' };
 
   // the fifty-move rule is a draw that can be *claimed*, not an automatic end, so the game carries on
-  const fifty = chess.isDrawByFiftyMoves() ? ' — fifty-move draw can be claimed' : '';
-  return { text: `${toMove} to move${chess.inCheck() ? ' — check' : ''}${fifty}`, over: false, result: '*' };
+  const fifty = chess.isDrawByFiftyMoves() ? '. A fifty-move draw can be claimed' : '';
+  return { text: `${toMove} to move${chess.inCheck() ? ', in check' : ''}${fifty}`, over: false, result: '*' };
 }
 
 /** from/to squares of the move that led to `node` (for the last-move highlight) */
@@ -534,5 +534,5 @@ export function importAny(text: string, fileName = ''): { tree: GameTree; note?:
     return { tree: importFen(trimmed) };
   }
   const { tree, gameCount } = importPgn(trimmed);
-  return { tree, note: gameCount > 1 ? `That file had ${gameCount} games — the first one was imported.` : undefined };
+  return { tree, note: gameCount > 1 ? `That file had ${gameCount} games, so only the first was imported.` : undefined };
 }

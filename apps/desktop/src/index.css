@@ -12,6 +12,7 @@
   /* WCAG AA: every text token below is >= 4.5:1 on surface-3, the lightest surface it can sit on,
      and borders are >= 3:1 there. Measure again after changing any of these. */
   --color-void: #0f1211;       /* lacquer */
+  --color-backdrop: rgba(15, 18, 17, 0.85);  /* lacquer behind a modal */
   --color-surface-1: #15302a;  /* baize */
   --color-surface-2: #1d3d35;  /* baize, raised / selected */
   --color-surface-3: #1f4037;  /* one step above raised: tertiary text is 4.62:1 here, so it can't go lighter */

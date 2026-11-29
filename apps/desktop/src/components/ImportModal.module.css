@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 18, 17, 0.85);
+  background: var(--color-backdrop);
   z-index: 100;
 }
 

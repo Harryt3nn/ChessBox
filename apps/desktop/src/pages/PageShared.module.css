@@ -216,16 +216,10 @@
   line-height: 1.5;
 }
 
-/* Small tag for features that are designed but not yet built */
-
+/* "Coming soon" on features that are designed but not built: plain words, since a boxed badge on a heading is on the avoid list */
 .soon-badge {
-  padding: 3px 8px;
-  border: 1px solid rgba(var(--color-amber-rgb), 0.5);
-  color: var(--color-amber);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
   white-space: nowrap;
 }
 
