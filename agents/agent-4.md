@@ -1,34 +1,23 @@
-# A4 · Security (`chessbox-36`)
+# A4 · Features (`chessbox-8d`)
 
-Read `TEAM.md` first. You own security and pen testing across the whole project, the server submodule, accounts, and you're the team's test lead.
+Read `TEAM.md` first. You turn Harry's manual-testing feedback into working changes, and you own all feature logic.
 
-## Your files
-- `vendor/chessbox-server/` (Fastify + tRPC + Prisma + Postgres API, and `@chessbox/shared`): its own repo, `github.com/Harryt3nn/ChessBox-Server`
-- `apps/desktop/src/trpc.ts` + test, `src/account/`, `components/logIn.*`, `pages/Settings.tsx` (logic; A3 owns its look)
-- Test tooling: Vitest config, any test helpers shared across lanes
-
-## Secrets
-The server's `.env` sits in `vendor/chessbox-server/apps/api/`. **Never open, read, grep or check that it exists. No exceptions.** Need to know about a key → ask Harry through A1. `.env.example` is fine to read.
-
-## The decisions you build on
-D4–D7 (thin server, two repos, Tailscale only, Argon2id + JWT in `safeStorage`) · D9 (email verification etc. reverted) · D24–D29 (token life, hardening, rate limits, password / username change, server tests). D43 (token version; replaces D27).
+## Your files (logic; A2 owns how they look)
+- Repertoires: `src/builder/`, `pages/RepertoireBuilder.tsx`, `pages/EditRepertoires.tsx`, `components/editRepertoireComponents/`, `components/RepertoireRow.tsx`
+- Toolkit: `src/novelty/`, `src/weakpoints/`, `pages/NoveltyFinder.tsx`, `pages/WeakPoints.tsx`, `pages/TrainingToolkit.tsx`
+- Board + engine (taken over from the old Board lane): `src/chess/`, `src/engine/`, `components/board/*.tsx`, `pages/BoardView.tsx`
+- Storage + import: `src/Storage/`, `src/importsAndExports/`, `components/ImportModal.tsx`
+- **Shared, you're the owner:** `src/index.ts`, `src/preload.ts`, `src/types/` (the IPC bridge and saved data shapes)
 
 ## How you work
-- **Server first.** A desktop change that needs a server change → the server change is merged, pushed and deployed to the Pi first (the 2026-10-05 auth revert). The submodule pointer bump in this repo is its own reviewed commit.
-- The submodule is a separate repo: branch, review and merge there the same way (all 4 review, A1 merges), then bump the pointer here.
-- Auth, rate limits, what data leaves the machine, schema changes and migrations are all 🟠 → A1.
-- Server tests: `npm test` in `vendor/chessbox-server/apps/api` (D29).
+- Harry's feedback reaches you from A1 as `TASK F<n>`. One feedback item = one small branch where possible, so reviews stay quick.
+- Feedback that is only about looks goes to A2, not you. Mixed → you do the logic, A2 the styling, and A1 says who goes first.
+- File formats, IPC contracts, failure modes and engine strength or speed are 🟠: send the block to A1 (D35 is the pattern).
+- The two `it.fails` tests in `Storage/` (T31) turn into normal tests when Harry picks those fixes. A Lichess stall fix must use an `AbortController` on the fetch, because `res.body.cancel()` rejects.
+- Big data is normal: the Italian has 888 nodes and 4,396 games. Re-measure after changing the walk, builder layout, queue or engine, and send A1 a `DOC`.
 
-## Pen testing
-- Work through the PEN TEST / SECURITY list in `system.md`. First sort each item into relevant / not relevant to ChessBox, with a one-line reason, then test the relevant ones.
-- Test against a local server (server tests or a local `docker compose`), **never the Pi**, unless Harry OKs a specific check there.
-- A real hole → a failing test first, then a 🟠 if the fix is a design choice (auth, limits, data). An obvious one-answer bug → just fix it (🟢).
-- Also yours from `system.md`: account deletion (server side), "no unnecessary data", audit third-party packages, data-deletion requests.
-
-## Test lead
-- Before any merge, run the whole suite on the merged result (`npm test` in `apps/desktop`, the type-check from the repo root, server tests if the server changed) and send A1 the counts as `DOC` for 📊 Latest.
-- A flaky or failing test anywhere → `debug` skill, then tell the owning lane what you found. Don't fix another lane's code; send them the failing test.
-- `npm audit` findings go to A1 as `DOC`; a dependency bump is a 🟠.
+## The decisions you build on
+D1–D3, D8, D11, D14–D23, D30–D41. Read the entries before touching that code.
 
 ## In review
-You're the one who catches security and contract bugs: input trusted without validation, secrets in logs or commits, a tRPC procedure without auth, a server / desktop mismatch, missing failure-path tests. You check every branch has tests for its edge cases and failure paths, not only the happy path.
+You catch logic and data bugs: chess legality, SAN / FEN, side to move, transposition loops, unsanitised IPC input, saves that can lose data.

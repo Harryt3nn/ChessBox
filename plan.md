@@ -44,7 +44,8 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D39: WeakPoints skips deviations on your first 2 moves (TUNE).
 - D40: Drills can be limited to one branch ("1.e4 e6") or Everything; queue takes `mode` + `branchNodeId`.
 - D41: Random drills: random your-move position, play your next N (default 5) moves forward.
-- D44: Lanes are A1 Lead, A2 Features, A3 UI, A4 Security (Harry's 2.0 split); D42's review rules stay.
+- D44: Lanes are Lead, Features, UI, Security (Harry's 2.0 split); D42's review rules stay. Numbering replaced by D55.
+- D55: Lane numbers: A1 Lead, A2 UI, A3 Security, A4 Features (2026-11-29).
 - D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Planned): Ids __proto__ / constructor / prototype refused at import (reverses B1).
 - D52 (Planned): Server yes + token not saved → action counts as done, warning toast.

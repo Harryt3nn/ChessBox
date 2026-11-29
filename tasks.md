@@ -62,6 +62,7 @@ Work **▶ Now** top to bottom. Tags: `[🟠 your call: …]` = a design decisio
 - [x] **T33 · Research: move explanations with no paid API (A3)** (`research.md` Pass 3) · Done when: a graded `Pass 3` on theory presets (opening names / ECO tables) + Stockfish-based explanations + local models, with sizes and speeds from sources, sent to A1.
 
 ## ▶ Now · 2.0 "Less AI-like: UI + security" (from `system.md`, 2026-11-24; lanes per D44)
+*Lanes renumbered 2026-11-29 (D55): A2 UI, A3 Security, A4 Features. Agent tags in items written before then use the old numbers: old A2 → A4, old A3 → A2, old A4 → A3. Section headers below use the new ones.*
 **Feedback from Harry's manual testing** (A1 logs each item, routes it; overflow → A1)
 - [x] **F1 · WeakPoints: open each drill in the analysis board (A2, D46: under the drill text after you answer, drill pauses for Next, no confirm on leaving)** · Harry 2026-11-24: "a link to the analysis board for every drill sequence". Done when: every drill, once answered, has an Open in board button that loads the drill's line at its target position; it isn't shown before you answer, so it can't give the move away (UI call, A1); tested.
 - [x] **T45 · Fix the two import bugs (A4, D47 + D48; A2 reviews closely, its files)** · branch `import-fixes` · Done when: `ImportService.test.ts:27` and `LichessImporter.test.ts:25` pass as normal tests (no `it.fails`); reachable-only import covers transposition edges; Lichess 30 s connect / 60 s idle via AbortController, partial games kept, count reported (incl. blitz ok + rapid failed); tested.
@@ -72,18 +73,18 @@ Work **▶ Now** top to bottom. Tags: `[🟠 your call: …]` = a design decisio
 - [ ] **F2 · Strongest Stockfish (D50: native download in Settings + Open on Lichess; A2 sends the IPC contract 🟠 first, after T44)** · Harry: "if there is any way to get the strongest version of stockfish, either a link to a web page. run this by me first".
 - [ ] **F3 · Google sign-in instead of email verification (🟠, A4 drafts)** · Harry: "no email verification, I would ideally like to sign in with google to save on all of this stuff".
 
-**A3 · UI**
+**A2 · UI** (was A3)
 - [x] **T34 · Moodboard: art deco / Casino Royale** · Done when: a moodboard (palette with hex codes, type pairing with licences, ornament / border motifs, button and card treatments, 6–10 references with links) matched to `src/assets/icons/`, checked against both avoid lists in `system.md`, sent to A1 for Harry. Harry may change it a lot.
 - [x] **T35 · UI audit against the avoid lists** (A3, 2026-11-24: biggest hits are low-contrast errors and faint text, button fades, coloured left borders, everything in cards, 30 images without alt, Home tiles not keyboard-reachable) · Done when: every page is checked against the "avoid" and "DO NOT have" lists (em dashes in copy, gradients, Inter, cards, fades, …), and the findings are listed per page with `file:line`.
 - [x] **T36 · Accessibility + avoid-list fixes that don't need the moodboard (A3, branch `accessibility-pass`)** · Done when: colour contrast measured (WCAG AA), keyboard navigation works on every page, every image has `alt`; fixes on a branch.
 - [ ] **T37 · Restyle to the agreed moodboard** (Harry OK 2026-11-26, D45: his Flaticon icons or none, no emoji or symbol icons; A3, branch `restyle-moodboard`)
 
-**A4 · Security**
+**A3 · Security** (was A4)
 - [ ] **T38 · Pen-test triage** (A4 DOC 2026-11-26: all 19 items triaged. Not relevant 8: SAML, email spoof, 2FA replay, cache poisoning, views/RLS, padding oracle, XXE, websocket hijack. Pass 9: HTTP/2 rapid reset, 52-char username, ReDoS, smuggling, spoofed IP, Math.random, timing, batching (new test), template injection. Holes 2: JWT alg confusion fixed by the HS256 pin (server main@0c25879, not deployed); `__proto__` ids (🟠 9 with Harry). Production error masking now tested (server branch `pentest-batch2`, 40 server tests). Open: 🟠 9 pick + Pi deploy) · Done when: every item on `system.md`'s PEN TEST list is marked relevant / not relevant with a one-line reason; the relevant ones are tested against a local server; each real hole has a failing test and a 🟠 or a fix.
 - [ ] **T39 · Server deps + Node 20 → 22** · Waits on Harry (🟠 6).
 - [ ] **T40 · Account deletion (🟠 draft first)** · Done when: a 🟠 block covers what gets deleted (server account, local data, linked accounts), how it's confirmed, and what happens on other devices.
 
-**A2 · Features**
+**A4 · Features** (was A2)
 - [x] **T41 · Data + third-party audit** (A2 DOC 2026-11-24: no telemetry; the only third-party calls are the importers (from the PC) and the server's account-exists check when you link a site (`connection.ts`, from the Pi); gaps: no delete-account endpoint, no way to delete imported games, email collected but unused, API request logs kept forever, CSP test leftover in `index.html:9`; legal pages needed: short privacy notice + credits/licences only) · Done when: a list of every piece of data ChessBox stores or sends (where, why, how long), every third-party package that runs at runtime and whether it talks to the network, plus which legal pages a personal, unpublished app actually needs. Sent to A1. Then Harry's feedback items.
 
 **A1 · Lead**

@@ -409,7 +409,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (server tests + Pi deploy).
 - **One-liner:** Change your password and every other login dies.
 
-### D44 · process · Lanes become Lead / Features / UI / Security: Status: Built · Updated: 2026-11-24
+### D44 · process · Lanes become Lead / Features / UI / Security: Status: Built (numbering replaced by D55, 2026-11-29) · Updated: 2026-11-29
 - **Decision:** Harry (system.md 2.0: "an agent for security and pen tests, an agent for UI and one for feature refining"): A2 Features (all feature logic, incl. board + engine, plus Harry's testing feedback), A3 UI (look of every page, art deco / Casino Royale, accessibility), A4 Security (pen tests, server, accounts, test lead), A1 Lead (routes Harry's feedback; overflow coding; README + legal text). Replaces D42's lanes; D42's review and docs rules stay.
 - **Why:** 2.0 is mostly UI and security work, plus changes Harry finds by testing by hand.
 - **Alternatives rejected:** keep D42's lanes by code area (UI and security would cut across all four).
@@ -508,3 +508,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** a feature needs a new permission.
 - **Evidence:** A4's Electron audit 2026-11-26 (sandbox, contextIsolation, navigation guards and fuses already pass).
 - **One-liner:** The app gets only the browser permissions it uses.
+
+### D55 · process · Lane numbers become A2 UI, A3 Security, A4 Features: Status: Built · Updated: 2026-11-29
+- **Decision:** Harry (2026-11-29): "2 is primarily UI and 3 is primarily pen testing"; confirmed against D44 by question: A2 UI (`chessbox-e4`), A3 Security (`chessbox-87`), A4 Features (`chessbox-8d`), A1 Lead (`chessbox-32`). The lanes keep D44's scope; only the numbers move. A2 also takes other tasks when UI runs dry (what Harry told that session).
+- **Why:** matches how Harry numbered the sessions he started.
+- **Alternatives rejected:** keep D44's numbering (A2 Features, A3 UI, A4 Security).
+- **Trade-off / risk:** older tags in `tasks.md` / `decisions.md` use the old numbers (old A2 → A4, old A3 → A2, old A4 → A3); TEAM.md says so. Open work moves with its lane: `restyle-moodboard` (T37) → A2; `reserved-ids-test` (T47), T46, T48, T38–T40 → A3; T44, F2 → A4.
+- **Revisit if:** Harry renumbers again.
+- **Evidence:** n/a.
+- **One-liner:** Same four lanes, new numbers: 2 UI, 3 security, 4 features.

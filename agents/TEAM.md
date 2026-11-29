@@ -5,12 +5,12 @@ Harry runs four Claude Code sessions at once. `CLAUDE.md` still rules: Harry own
 ## Who's who
 | Agent | Session name | Lane (what it owns) | Brief |
 |---|---|---|---|
-| **A1 · Lead** | `chessbox-4c` | Plans, takes Harry's testing feedback and routes it, owns the plan docs, merges to `main`. Overflow coding when every agent is busy; README + legal text | `agent-1.md` |
-| **A2 · Features** | `chessbox-ed` | Feature refining from Harry's testing. All feature logic: repertoires, builder, Novelty Finder, WeakPoints, board + engine, storage + IPC | `agent-2.md` |
-| **A3 · UI** | `chessbox-e6` | Look and feel of every page (art deco / Casino Royale), CSS, assets, copy, accessibility | `agent-3.md` |
-| **A4 · Security** | `chessbox-0f` | Pen testing + security checks, server submodule, accounts / auth, test lead | `agent-4.md` |
+| **A1 · Lead** | `chessbox-32` | Plans, takes Harry's testing feedback and routes it, owns the plan docs, merges to `main`. Overflow coding when every agent is busy; README + legal text | `agent-1.md` |
+| **A2 · UI** | `chessbox-e4` | Look and feel of every page (art deco / Casino Royale), CSS, assets, copy, accessibility. Takes other tasks when UI runs dry | `agent-2.md` |
+| **A3 · Security** | `chessbox-87` | Pen testing + security checks, server submodule, accounts / auth, test lead | `agent-3.md` |
+| **A4 · Features** | `chessbox-8d` | Feature refining from Harry's testing. All feature logic: repertoires, builder, Novelty Finder, WeakPoints, board + engine, storage + IPC | `agent-4.md` |
 
-Lanes changed on 2026-11-24 to Harry's suggested split (D44). Session names are from `ListAgents` on 2026-11-26 (A3 not yet confirmed); numbers follow what Harry told each session. If a name changes, A1 updates this table. Message a peer with `SendMessage({to: "<name>", message: "..."})`.
+Lanes changed on 2026-11-29 to A2 UI, A3 Security, A4 Features (D55, replaces D44's numbering; the lanes themselves are the same). Tags in `tasks.md` and `decisions.md` written before 2026-11-29 use the old numbers: old A2 = Features (now A4), old A3 = UI (now A2), old A4 = Security (now A3). Session names are from `ListAgents` on 2026-11-29, all four confirmed; numbers follow what Harry told each session. If a name changes, A1 updates this table. Message a peer with `SendMessage({to: "<name>", message: "..."})`.
 
 ## The 6 rules
 1. **One task, one branch, one worktree.** A1 hands you a task from `tasks.md` ▶ Now. Work on branch `<what-it-does>` in your own worktree: `git worktree add ../ChessBox-wt/<branch> -b <branch> main`, then `git submodule update --init` and `npm install` in both `vendor/chessbox-server` and `apps/desktop` (an empty submodule breaks `forms.test.ts` and the type-check). Never code in the main checkout; that's where the plan docs live. **Never link a worktree's `node_modules` to another checkout (`mklink /J`, symlinks): removing the worktree follows the link and deletes the target, which wiped the main checkout's packages and server source on 2026-11-24.** Before `git worktree remove`, list links with PowerShell `Get-ChildItem <wt> -Recurse -Depth 6 -Force -Attributes ReparsePoint` and `rmdir` any that point outside the worktree. On Windows, stopping a background `npm start` leaves electron-forge running and holding files (2026-11-26): `taskkill /PID <pid> /T /F` it before `git worktree remove`, or the removal half-fails. If it does, stop and tell A1; never `rm -rf` the leftover. Only one dev app can run at a time (webpack's port 9000): close yours as soon as you've finished looking. Agents can't click in a real window, so any click-through that writes Harry's data goes to Harry with exact steps.
@@ -24,11 +24,11 @@ Lanes changed on 2026-11-24 to Harry's suggested split (D44). Session names are 
 | File | Owner | Why it's shared |
 |---|---|---|
 | `apps/desktop/src/App.tsx` | A1 | every page routes through it |
-| `index.css`, `TopBar.*`, `PageHeader.*`, `pages/Home.*`, every `*.module.css` | A3 | the look of every page |
-| Any page `.tsx` | logic: A2 (A4 for Settings / login) · look: A3 | two lanes touch the same file: message the other before editing |
-| `apps/desktop/src/index.ts`, `preload.ts`, `types/global.d.ts` | A2 | the IPC bridge: every lane adds channels here |
-| `apps/desktop/src/types/*` (others) | A2 | data shapes the storage layer saves |
-| `apps/desktop/src/trpc.ts`, `@chessbox/shared` | A4 | the client ↔ server contract |
+| `index.css`, `TopBar.*`, `PageHeader.*`, `pages/Home.*`, every `*.module.css` | A2 | the look of every page |
+| Any page `.tsx` | logic: A4 (A3 for Settings / login) · look: A2 | two lanes touch the same file: message the other before editing |
+| `apps/desktop/src/index.ts`, `preload.ts`, `types/global.d.ts` | A4 | the IPC bridge: every lane adds channels here |
+| `apps/desktop/src/types/*` (others) | A4 | data shapes the storage layer saves |
+| `apps/desktop/src/trpc.ts`, `@chessbox/shared` | A3 | the client ↔ server contract |
 | `package.json`, `package-lock.json` | A1 | a new dependency is always a 🟠 for Harry |
 
 Need a change in someone's file? Send them the exact change (file, function, why). They make it on their branch, or say "go" and you make it on yours.
@@ -57,7 +57,7 @@ Run: git fetch && git diff main...origin/<branch>
 - A new commit on the branch resets every approval: approvals name a sha.
 - A design question in review is a 🟠 → A1 → Harry. Reviewers don't redesign.
 
-**A1 merges** when: 3 `APPROVE`s on the branch's current sha, tests green on `main` + branch, type-check clean, `npm start` still opens the app. A1's own branches need A2, A3, A4.
+**A1 merges** when: 3 `APPROVE`s on the branch's current sha, tests green on `main` + branch, type-check clean, `npm start` still opens the app. A1's own branches need A4, A2, A3.
 
 ## Talking to each other
 - Short, plain, one subject per message. Start with the kind: `TASK`, `REVIEW`, `APPROVE`, `CHANGES`, `🟠`, `ASK`, `DONE`, `BLOCKED`, `DOC` (something A1 should record).
