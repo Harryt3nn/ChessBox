@@ -491,7 +491,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (A4 builds).
 - **One-liner:** If the PC can't remember your sign-in, it says so instead of claiming the sign-in failed.
 
-### D53 · security · Ids `__proto__`, `constructor`, `prototype` are refused at import (reverses B1): Status: Planned · Updated: 2026-11-26 15:40
+### D53 · security · Ids `__proto__`, `constructor`, `prototype` are refused at import (reverses B1): Status: Built · Updated: 2026-11-29
 - **Decision:** Harry (🟠 9, 2026-11-26) chose to reverse his earlier B1 decision: `isSafeId` rejects these three ids, so the node is dropped with a warning at the trust boundary (D8).
 - **Why:** one rule at the boundary protects every plain-object write by id, now and later; chessgraph ids are random strings, so the cost is close to nothing.
 - **Alternatives rejected:** keep B1 and fix the 3 writes (`MainStorage.ts:195`, `replyConflicts.ts:88`, `cards.ts:110`) with null-prototype objects (the next `obj[id] =` would reopen it).
