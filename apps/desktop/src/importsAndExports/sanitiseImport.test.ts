@@ -181,6 +181,6 @@ describe('reserved ids', () => {
     expect(result.repertoires.map(r => r.id)).toEqual(['rep1']);
     expect(Object.keys(result.nodes)).toEqual(['root']);
     expect(result.nodes.root.childIDs).toEqual([]);
-    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(Object.getPrototypeOf(result.nodes)).toBe(Object.prototype);
   });
 });
