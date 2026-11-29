@@ -47,7 +47,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D44: Lanes are Lead, Features, UI, Security (Harry's 2.0 split); D42's review rules stay. Numbering replaced by D55.
 - D55: Lane numbers: A1 Lead, A2 UI, A3 Security, A4 Features (2026-11-29).
 - D56 (Planned): `games:list(account)` returns the whole account; Settings pages it.
-- D57 (Planned): one busy lock for imports, Novelty runs, game deletes and verdict saves; second comer is told ChessBox is busy.
+- D57 (Planned): a game delete runs alone (imports, runs, verdict saves refused during it, and it during them); those three still run side by side.
 - D58 (Planned): no multi-threaded WASM Stockfish; native Stockfish (D50) is the speed path.
 - D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
