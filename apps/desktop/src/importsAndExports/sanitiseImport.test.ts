@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IMPORT_LIMITS, ImportError, sanitiseFolders, sanitiseImport, sanitiseRepertoire } from './sanitiseImport';
+import { IMPORT_LIMITS, ImportError, isSafeId, sanitiseFolders, sanitiseImport, sanitiseRepertoire } from './sanitiseImport';
 
 const rep = (overrides: Record<string, unknown> = {}) => ({
   id: 'rep1', name: 'Italian', side: 'white', rootNodeId: 'root', folderId: null, ...overrides,
@@ -124,9 +124,10 @@ describe('sanitiseImport', () => {
       expect(Object.keys(result.nodes)).toEqual(['toString']);
     });
 
-    it('stores a "__proto__" position as data without touching the prototype', () => {
-      const result = sanitiseImport({ repertoires: [rep({ rootNodeId: '__proto__' })], nodes: [node('__proto__')] });
-      expect(Object.keys(result.nodes)).toEqual(['__proto__']);
+    it('drops a "__proto__" position with a warning, without touching the prototype', () => {
+      const result = sanitiseImport({ repertoires: [rep()], nodes: [node('root'), node('__proto__')] });
+      expect(Object.keys(result.nodes)).toEqual(['root']);
+      expect(result.warnings).toContain('Skipped 1 invalid position.');
       expect(Object.getPrototypeOf(result.nodes)).toBe(Object.prototype);
     });
   });
@@ -148,5 +149,38 @@ describe('sanitiseFolders', () => {
 describe('sanitiseRepertoire', () => {
   it('rejects a side that is not white or black', () => {
     expect(sanitiseRepertoire(rep({ side: 'red' }))).toBeNull();
+  });
+});
+
+// D53: the trust boundary refuses ids that would swap a plain object's prototype
+describe('reserved ids', () => {
+  const reserved = ['__proto__', 'constructor', 'prototype'];
+
+  it.each(reserved)('isSafeId refuses %s', id => {
+    expect(isSafeId(id)).toBe(false);
+  });
+
+  it('still accepts ordinary ids that merely contain those words', () => {
+    for (const id of ['my_constructor', 'proto', '__proto', 'prototype2']) expect(isSafeId(id)).toBe(true);
+  });
+
+  it('drops a repertoire, folder or node whose id is reserved, from a parsed chessgraph file', () => {
+    // JSON.parse makes "__proto__" an own key, exactly as a crafted import file would arrive
+    const result = sanitiseImport(JSON.parse(`{
+      "folders": [{ "id": "__proto__", "name": "evil" }],
+      "repertoires": [
+        { "id": "constructor", "name": "evil", "side": "white", "rootNodeId": "root", "folderId": null },
+        { "id": "rep1", "name": "ok", "side": "white", "rootNodeId": "root", "folderId": null }
+      ],
+      "nodes": {
+        "root": { "id": "root", "parentId": null, "move": null, "childIDs": ["__proto__"] },
+        "__proto__": { "id": "__proto__", "parentId": "root", "move": "e4", "childIDs": [] }
+      }
+    }`));
+    expect(result.folders).toEqual([]);
+    expect(result.repertoires.map(r => r.id)).toEqual(['rep1']);
+    expect(Object.keys(result.nodes)).toEqual(['root']);
+    expect(result.nodes.root.childIDs).toEqual([]);
+    expect(Object.getPrototypeOf(result.nodes)).toBe(Object.prototype);
   });
 });
