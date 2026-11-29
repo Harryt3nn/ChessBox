@@ -7,6 +7,7 @@ import type { Node } from "./types/Node";
 import type { NoveltyFile } from "./novelty/results";
 import type { FindingUpdate, RunSummary } from "./Storage/NoveltyRunner";
 import type { WeakPointsQueue } from "./Storage/WeakPoints";
+import type { AccountSummary, GameRow } from "./Storage/GameStore";
 import { ImportRepertoiresPayload } from "./types/ImportPayload";
 
 // the only place where the renderer can communicate with main processes
@@ -72,6 +73,19 @@ contextBridge.exposeInMainWorld("api", {
 
   updateFinding: (repertoireId: string, key: string, update: FindingUpdate): Promise<void> =>
     ipcRenderer.invoke("novelty:update", repertoireId, key, update),
+
+  listGameAccounts: (): Promise<AccountSummary[]> =>
+    ipcRenderer.invoke("games:accounts"),
+
+  listAccountGames: (account: string): Promise<GameRow[]> =>
+    ipcRenderer.invoke("games:list", account),
+
+  // keys are "<site>:<gameId>"; every copy of each game goes, along with its novelty results (D49)
+  deleteGames: (keys: string[]): Promise<{ deleted: number; notFound: number }> =>
+    ipcRenderer.invoke("games:deleteGames", keys),
+
+  deleteAccount: (account: string): Promise<{ deleted: number }> =>
+    ipcRenderer.invoke("games:deleteAccount", account),
 
   weakpointsQueue: (repertoireId: string, mode: "focused" | "mistakes", branchId: string | null): Promise<WeakPointsQueue> =>
     ipcRenderer.invoke("weakpoints:queue", repertoireId, mode, branchId),

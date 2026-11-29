@@ -7,6 +7,7 @@ import type { Node } from "./Node";
 import type { NoveltyFile } from "../novelty/results";
 import type { FindingUpdate, RunSummary } from "../Storage/NoveltyRunner";
 import type { WeakPointsQueue } from "../Storage/WeakPoints";
+import type { AccountSummary, GameRow } from "../Storage/GameStore";
 import type { ImportResult } from "./ImportResults";
 import type { ImportRepertoiresPayload } from "./ImportPayload";
 
@@ -37,6 +38,10 @@ declare global {
       loadNovelty(repertoireId: string): Promise<NoveltyFile | null>;
       updateFinding(repertoireId: string, key: string, update: FindingUpdate): Promise<void>;
       onNoveltyProgress(listener: (done: number, total: number) => void): () => void;
+      listGameAccounts(): Promise<AccountSummary[]>;
+      listAccountGames(account: string): Promise<GameRow[]>;
+      deleteGames(keys: string[]): Promise<{ deleted: number; notFound: number }>;
+      deleteAccount(account: string): Promise<{ deleted: number }>;
       weakpointsQueue(repertoireId: string, mode: "focused" | "mistakes", branchId: string | null): Promise<WeakPointsQueue>;
       weakpointsGrade(repertoireId: string, nodeId: string, correct: boolean, played: string): Promise<number>;
     };
