@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
+import { BOARD_SQUARES } from '../components/board/boardSquares';
 import toast from 'react-hot-toast';
 import { PageHeader } from '../components/PageHeader';
 import shared from './PageShared.module.css';
@@ -16,7 +17,6 @@ import type { WeakPointsQueue } from '../Storage/WeakPoints';
 import { FileSystemStorageProvider } from '../Storage/FileSystemStorageProvider';
 import { numberedLine } from '../chess/analysisTree';
 
-import weakPointsIcon from '../assets/icons/041-checkmate.png';
 
 interface WeakPointsProps {
   setPage: (page: Page) => void;
@@ -134,7 +134,6 @@ const WeakPoints = ({ setPage, onOpenInBoard }: WeakPointsProps) => {
     <main className="main-content">
       <div className={shared.page}>
         <PageHeader
-          icon={weakPointsIcon}
           title="WeakPoints"
           subtitle="Drill the lines you get wrong, revisit the ones you rarely reach, keep the strong ones fresh."
         />
@@ -259,7 +258,10 @@ export function DrillPanel({ session, current, drill, onOpenInBoard, onNext, onS
       </span>
       <span className={styles.source}>{SOURCE_LABEL[current.source]}</span>
       <p className={styles.prompt}>{drill.prompt}</p>
-      {drill.feedback && <p className={drill.feedback.kind === 'right' ? styles.right : styles.wrong}>{drill.feedback.text}</p>}
+      {/* the live region is always mounted so screen readers announce the result when it appears inside it */}
+      <div role="status">
+        {drill.feedback && <p className={drill.feedback.kind === 'right' ? styles.right : styles.wrong}>{drill.feedback.text}</p>}
+      </div>
       {drill.done && (
         <div className={styles.drillActions}>
           <button className={shared.btnOutline} onClick={() => onOpenInBoard(current.boardNodeId)}>Open in board</button>
@@ -307,6 +309,7 @@ function FittedBoard({ fen, orientation, onPieceDrop, draggable, squareStyles }:
         onPieceDrop={onPieceDrop}
         arePiecesDraggable={draggable}
         customSquareStyles={squareStyles}
+        {...BOARD_SQUARES}
         boardWidth={width}
       />
     </div>

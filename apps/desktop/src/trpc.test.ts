@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changePassword, restoreAuthToken, setAuthToken, trpc } from './trpc';
+import { adoptToken, changePassword, forgetToken, restoreAuthToken, sessionEnded, setAuthToken, trpc } from './trpc';
 
 const user = { id: 'u1', username: 'harry', email: 'h@example.com', lichessName: null, chesscomName: null };
 
@@ -18,12 +18,17 @@ const serverError = () => new Response(
   { status: 500 },
 );
 
+// the Authorization header the given request carried
+const sentToken = (fetchMock: ReturnType<typeof vi.fn>, call: number) =>
+  new Headers((fetchMock.mock.calls[call][1] as RequestInit).headers).get('authorization');
+
 const storage = { loadAuthToken: vi.fn(), clearAuthToken: vi.fn(), saveAuthToken: vi.fn() };
 
 beforeEach(() => {
   storage.loadAuthToken.mockResolvedValue('saved-token');
-  storage.clearAuthToken.mockReset();
-  storage.saveAuthToken.mockReset();
+  // ipcRenderer.invoke always returns a promise
+  storage.clearAuthToken.mockReset().mockResolvedValue(undefined);
+  storage.saveAuthToken.mockReset().mockResolvedValue(undefined);
   vi.stubGlobal('window', { storage });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -71,8 +76,6 @@ describe('changePassword (D43)', () => {
     JSON.stringify([{ error: { message: 'Current password is incorrect', code: -32001, data: { code: 'UNAUTHORIZED', httpStatus: 401, path: 'user.changePassword' } } }]),
     { status: 401 },
   );
-  const sentToken = (fetchMock: ReturnType<typeof vi.fn>, call: number) =>
-    new Headers((fetchMock.mock.calls[call][1] as RequestInit).headers).get('authorization');
 
   it('swaps in the fresh token for the next request and saves it', async () => {
     setAuthToken('old-token');
@@ -97,5 +100,138 @@ describe('changePassword (D43)', () => {
     fetchMock.mockImplementation(async () => ok());
     await trpc.auth.me.query();
     expect(sentToken(fetchMock, 1)).toBe('Bearer old-token');
+  });
+
+  it('counts as changed when only the save fails, and drops the revoked token from disk (D52)', async () => {
+    setAuthToken('old-token');
+    storage.saveAuthToken.mockRejectedValue(new Error('safeStorage unavailable'));
+    const fetchMock = vi.fn(async () => changed());
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await changePassword(input)).toEqual({ saved: false });
+    expect(storage.clearAuthToken).toHaveBeenCalled();
+
+    fetchMock.mockImplementation(async () => ok());
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 1)).toBe('Bearer fresh-token');
+  });
+
+  it('still reports changed when clearing the stale token fails too', async () => {
+    storage.saveAuthToken.mockRejectedValue(new Error('disk full'));
+    storage.clearAuthToken.mockRejectedValue(new Error('disk full'));
+    vi.stubGlobal('fetch', vi.fn(async () => changed()));
+    expect(await changePassword(input)).toEqual({ saved: false });
+  });
+
+  it('reports saved when the save works', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => changed()));
+    expect(await changePassword(input)).toEqual({ saved: true });
+    expect(storage.clearAuthToken).not.toHaveBeenCalled();
+  });
+});
+
+describe('adoptToken (D52, login and register)', () => {
+  it('uses the token for the next request and reports it saved', async () => {
+    expect(await adoptToken('new-token')).toEqual({ saved: true });
+    expect(storage.saveAuthToken).toHaveBeenCalledWith('new-token');
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 0)).toBe('Bearer new-token');
+  });
+
+  it('keeps the token for this run when the save fails', async () => {
+    storage.saveAuthToken.mockRejectedValue(new Error('safeStorage unavailable'));
+    expect(await adoptToken('new-token')).toEqual({ saved: false });
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 0)).toBe('Bearer new-token');
+  });
+});
+
+describe('sessionEnded (D51)', () => {
+  // what a Settings call threw: the server's UNAUTHORIZED, whatever the reason
+  const unauthorized = async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => rejected()));
+    return trpc.auth.me.query().catch((err: unknown) => err);
+  };
+
+  beforeEach(() => setAuthToken('saved-token'));
+
+  it('stays signed in when auth.me still accepts the token (a wrong current password)', async () => {
+    const err = await unauthorized();
+    vi.stubGlobal('fetch', vi.fn(async () => ok()));
+    expect(await sessionEnded(err)).toBe(false);
+    expect(storage.clearAuthToken).not.toHaveBeenCalled();
+  });
+
+  it('signs out when auth.me refuses the token too', async () => {
+    const err = await unauthorized();
+    const fetchMock = vi.fn(async () => rejected());
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await sessionEnded(err)).toBe(true);
+    expect(storage.clearAuthToken).toHaveBeenCalled();
+
+    fetchMock.mockImplementation(async () => ok());
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 1)).toBeNull();
+  });
+
+  it('signs out when the account no longer exists', async () => {
+    const err = await unauthorized();
+    vi.stubGlobal('fetch', vi.fn(async () => deletedAccount()));
+    expect(await sessionEnded(err)).toBe(true);
+  });
+
+  it('signs out even if the token file cannot be removed', async () => {
+    const err = await unauthorized();
+    storage.clearAuthToken.mockRejectedValue(new Error('locked'));
+    vi.stubGlobal('fetch', vi.fn(async () => rejected()));
+    expect(await sessionEnded(err)).toBe(true);
+  });
+
+  it('stays signed in when the check cannot reach the server', async () => {
+    const err = await unauthorized();
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed'); }));
+    expect(await sessionEnded(err)).toBe(false);
+    expect(storage.clearAuthToken).not.toHaveBeenCalled();
+  });
+
+  it('stays signed in when the check hits a server error', async () => {
+    const err = await unauthorized();
+    vi.stubGlobal('fetch', vi.fn(async () => serverError()));
+    expect(await sessionEnded(err)).toBe(false);
+  });
+
+  it('does not check for other errors or when signed out', async () => {
+    const err = await unauthorized();
+    const fetchMock = vi.fn(async () => rejected());
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await sessionEnded(new Error('boom'))).toBe(false);
+    expect(await sessionEnded(new TypeError('fetch failed'))).toBe(false);
+    setAuthToken(null);
+    expect(await sessionEnded(err)).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('forgetToken (Settings sign out)', () => {
+  it('stops sending the token and reports the file removed', async () => {
+    setAuthToken('saved-token');
+    expect(await forgetToken()).toBe(true);
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 0)).toBeNull();
+  });
+
+  it('still signs this run out when the file cannot be removed, and says so', async () => {
+    setAuthToken('saved-token');
+    storage.clearAuthToken.mockRejectedValue(new Error('locked'));
+    expect(await forgetToken()).toBe(false);
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal('fetch', fetchMock);
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 0)).toBeNull();
   });
 });

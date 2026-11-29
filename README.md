@@ -1,43 +1,92 @@
-##ChessBox
+# ChessBox
 
+ChessBox is a free desktop app for chess training, built around your own opening repertoires and your own games. Repertoires are stored as graphs rather than trees, so a position reached by two move orders is one position, not two copies. The Novelty Finder walks your imported Lichess and Chess.com games through a repertoire and shows where you, or your opponent, left your preparation. WeakPoints then drills those positions with spaced repetition.
 
-As an avid chess player, I find myself dissatisfied with the training tools available. Often the most useful tools are blocked behind paywalls, and the free options are limited. There are so many apps available in this area that offer a couple of useful features, but are mostly bloat or desperately need to be expanded upon. ChessBox is a single envioronment that contains all of the training tools you could ever possibly need, all for free. 
+It is a personal project by Harry Tennant, a computer science student at Newcastle University. It was built to train with, and to learn system design, desktop development and self-hosting.
 
----
+## Status
 
-## What it does
+**The first version is feature complete.** The home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page all work end to end, in an art deco look of black lacquer, card-table green and brass.
 
-- **Repertoires as graphs** — import opening repertoires from [chessgraph.net](https://chessgraph.net) JSON exports, organised into folders. Transpositions are explicit edges rather than duplicated lines.
-- **Analysis board** - play through lines with variations, legal-move hints, square highlights, and FEN / PGN copy.
-- **Game import** - pull your blitz and rapid games from Lichess and Chess.com using the accounts linked in Settings.
-- **Accounts** - sign up and sign in; link your Chess.com and Lichess usernames.
-- **Features** - the Novelty Finder (walk your games through your repertoires to find where you leave your prep), Analytics, and Training Tools pages.
+The work now is security hardening and a few more features before launch. See [Coming soon](#coming-soon). There is no packaged installer yet, so ChessBox runs from source.
+
+## Why it exists
+
+Many of the training tools I wanted are paywalled, and the free ones are spread across many sites that each do one thing. ChessBox puts the tools I use in one place, driven by my own game data.
+
+The graph model comes from [chessgraph.net](https://chessgraph.net), which represents repertoires as graphs to handle transpositions. ChessBox imports its JSON format and adds what it was missing for me: a way to use that data, by checking your own games against it.
+
+## Features
+
+**Repertoires**
+- Import chessgraph.net JSON exports, organised into folders.
+- A visual graph builder to create, rename and delete repertoires and moves, with collapsible branches for large repertoires.
+- One prepared reply per position on your move, so matching a game against a repertoire is deterministic.
+- Open any repertoire in the analysis board, and jump between a board position and its node in the graph.
+
+**Analysis board**
+- Lichess-style board with variations, legal-move hints, FEN and PGN copy.
+- Stockfish running locally in a Web Worker, with an eval bar and the best lines.
+- Captured pieces and the material difference shown beside the board.
+
+**Novelty Finder**
+- Checks one game or every imported game against the repertoire you pick, using the accounts you choose.
+- Reports where you deviated from your prep and where the opponent played something your repertoire doesn't cover, following transpositions.
+- Checks each deviation in the background with a deeper Stockfish search (the full build, not the lite one used on the live board), and lets you add a move to the repertoire or open it on the board.
+
+**WeakPoints**
+- Drills positions from your deviations, from lines you rarely reach and from lines you know well, as short move sequences on a board with no analysis.
+- Schedules reviews with FSRS, the spaced-repetition algorithm also available in Anki.
+- Three modes: Focused, Mistakes only and Random, limited to one opening branch or the whole repertoire.
+- Open any answered drill in the analysis board to look at the line.
+
+**Accounts and imports**
+- Sign up and sign in, with the session stored encrypted by the operating system.
+- Link your Lichess and Chess.com usernames, and change your username or password from one settings page.
+- Import your blitz and rapid games from both sites. A Lichess import that stalls gives up, keeps the games it already saved and tells you how many.
+
+## How it works
+
+```
+React renderer (sandboxed)  ──IPC──▶  Electron main  ──▶  files in %APPDATA%/ChessBox/ChessBox-data/
+        │                                   └──▶  Lichess and Chess.com public APIs (game imports)
+        └──tRPC over Tailscale──▶  Fastify API  ──▶  PostgreSQL (accounts only)
+```
+
+- **Local first.** Repertoires, games, Novelty Finder results and WeakPoints schedules are files on your machine. The server only handles accounts.
+- **Analysis runs on your machine.** The graph walk and Stockfish both run in the desktop app, so a full check of 4,396 games took 22 s in the dev app (measured 2026-11).
+- **Untrusted input is checked twice.** The renderer is sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file before it touches the disk.
+
+The full picture, including the data formats, is in [ARCHITECTURE.md](documentation/ARCHITECTURE.md).
 
 ## Tech stack
 
 | Part | Built with |
 |---|---|
-| Desktop app | Electron, React, TypeScript, Electron Forge (webpack), react-chessboard, chess.js |
+| Desktop app | Electron, React, TypeScript, Electron Forge (webpack), react-chessboard, chess.js, React Flow |
+| Engine | Stockfish (WebAssembly, in a Web Worker) |
+| Training | ts-fsrs |
 | API | Fastify, tRPC, zod, Prisma, PostgreSQL, Argon2id (hash-wasm), JWT |
-| Hosting | Docker Compose on a Raspberry Pi 5, reachable over Tailscale |
+| Hosting | Docker Compose on a Raspberry Pi 5, reached over Tailscale |
+| Tests | Vitest, for both the desktop app and the API |
 
-The API lives in a separate repository, [chessbox-server](https://github.com/Harryt3nn/chessbox-server), included here as a git submodule at `vendor/chessbox-server` so the desktop app gets full tRPC type inference from the server's router.
+The API lives in a separate repository, [ChessBox-Server](https://github.com/Harryt3nn/ChessBox-Server). It is included here as a git submodule at `vendor/chessbox-server`, so the desktop app gets full tRPC type inference from the server's router.
 
 ## Repository layout
 
 ```
 ChessBox/
 ├── apps/desktop/            Electron app (main process, preload, React renderer)
-├── documentation/           This README, architecture, roadmap, legal
+├── documentation/           Architecture, privacy, legal
 ├── vendor/chessbox-server/  API + shared schemas (git submodule)
 └── tsconfig.json            Shared TypeScript config, incl. the @chessbox/shared path mapping
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and [CHESSBOX_MASTER.md](CHESSBOX_MASTER.md) for design decisions and the roadmap.
-
 ## Getting started
 
-### 1. Clone with the submodule
+You need Git and Node.js 20 or newer (ChessBox is developed on Node 24). The API also needs Docker.
+
+### Clone with the submodule
 
 ```bash
 git clone --recurse-submodules https://github.com/Harryt3nn/ChessBox.git
@@ -45,7 +94,7 @@ git clone --recurse-submodules https://github.com/Harryt3nn/ChessBox.git
 git submodule update --init
 ```
 
-### 2. Install dependencies
+### Install dependencies
 
 The desktop app compiles the shared schemas straight from the submodule, so both need installing:
 
@@ -54,7 +103,7 @@ cd vendor/chessbox-server && npm install
 cd ../../apps/desktop && npm install
 ```
 
-### 3. Run the desktop app
+### Run the desktop app
 
 ```bash
 cd apps/desktop
@@ -63,21 +112,27 @@ npm start
 
 The window opens once the console shows `[ForkTsCheckerWebpackPlugin] No errors found.` A type error stops it from opening, so check the terminal if nothing appears.
 
-The app talks to the API at the address in `apps/desktop/src/trpc.ts`. Signing in needs that API running and reachable (on the tailnet).
+The app talks to the API at the address in `apps/desktop/src/trpc.ts`. Signing in needs that API running and reachable on the tailnet.
 
-To type-check without launching: `npx tsc --noEmit -p tsconfig.json` from the repository root.
+### Run the tests
 
-### 4. Run the API
+```bash
+cd apps/desktop && npm test                               # desktop
+cd vendor/chessbox-server/apps/api && npm test            # API
+npx --prefix apps/desktop tsc --noEmit -p tsconfig.json   # type-check, from the repository root
+```
 
-Full instructions are in [`vendor/chessbox-server/README.md`](../vendor/chessbox-server/README.md). In short:
+### Run the API
+
+Full instructions are in [`vendor/chessbox-server/README.md`](vendor/chessbox-server/README.md). In short:
 
 ```bash
 cd vendor/chessbox-server
-cp apps/api/.env.example apps/api/.env      # then fill in JWT_SECRET and POSTGRES_PASSWORD
+cp apps/api/.env.example apps/api/.env      # then fill in every value
 docker compose --env-file ./apps/api/.env up --build
 ```
 
-Any pending database migrations run automatically when the API container starts.
+Pending database migrations run automatically when the API container starts.
 
 ## Troubleshooting
 
@@ -93,8 +148,46 @@ Copy-Item -Recurse ..\..\node_modules\electron .\node_modules\electron
 
 ## Security
 
-Passwords are hashed with Argon2id. Sessions are JWTs, stored on disk encrypted by the OS. The API is rate-limited per IP, and every imported file is sanitised before it touches the disk. The renderer runs sandboxed. The full list is in the Security section of [ARCHITECTURE.md](ARCHITECTURE.md#security).
+- Passwords are hashed with Argon2id, and login does the same hashing work whether or not the username exists, so it takes about the same time.
+- Sessions are JWTs that last 3 days, stored on disk encrypted by the operating system.
+- Login and registration are rate-limited, and browsers can only call the API from an allow-list of origins (CORS).
+- The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file, including refusing ids such as `__proto__` that could tamper with JavaScript objects.
+- The API is meant to be reached only over Tailscale, and the database is never exposed outside its Docker network.
+
+The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCHITECTURE.md#security).
+
+## Coming soon
+
+**Before launch: testing and hardening**
+- A penetration-test pass over the API and the desktop app. Every item on the list has been triaged. Of the two holes found, reserved ids in imported files are fixed in the app; the other, pinning the JWT algorithm, waits on the next server deploy.
+- Changing your password signs out your other devices. Built and tested on the server, deploying with the same update.
+- Electron locked down further: only clipboard access allowed, and every IPC call checked to come from the app's own page.
+- A stricter Content Security Policy for packaged builds, and the Stockfish licence text shipped with them.
+- Server dependency updates and a move from Node 20 to Node 22.
+
+**Before launch: features**
+- Delete imported games, one at a time or in bulk, with the matching Novelty Finder results cleaned up.
+- Use the strongest Stockfish: a native engine you download and set in Settings, or open a position on Lichess.
+- Delete your account from inside the app.
+
+**After launch**
+- Google sign-in.
+- Statistics per repertoire and overall, including Chess.com game-review data.
+- Explanations for engine moves, with no paid API.
+- More than one acceptable reply per position, so a sound move outside your prep isn't marked as a mistake.
+- A tournament mode and an endgame trainer.
+
+## Credits
+
+- Repertoire graph model and import format: [chessgraph.net](https://chessgraph.net).
+- Engine: [Stockfish](https://stockfishchess.org) (GPL-3.0). Its licence text will ship with packaged releases.
+- Spaced repetition: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs).
+- Fonts: Limelight, Jost and DM Mono, under the SIL Open Font License 1.1. The licence files are in `apps/desktop/src/assets/licenses/`.
+
+ChessBox is not affiliated with or endorsed by Chess.com or Lichess. It reads public game data through their published APIs.
+
+What ChessBox stores and sends is described in [PRIVACY.md](documentation/PRIVACY.md).
 
 ## License
 
-The code is MIT licensed — see [LICENSE](LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets under a Premium license and are **not** covered by the MIT license; see [legal.md](legal.md).
+The code is MIT licensed, see [LICENSE](documentation/LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence; see [legal.md](documentation/legal.md).
