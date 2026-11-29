@@ -1,22 +1,15 @@
 /*apps/desktop/src/Storage/busy.ts*/
 
-// what main is doing right now that a delete must not interleave with (D49): a novelty run, an import
-// or another delete. Each job reads the games folder and later writes results, so a delete in between
-// would leave deleted games in those results
-const running = new Map<string, number>();
+// one job at a time across imports, novelty runs, verdict saves and deletes (D57). Each reads games or
+// novelty results and writes later, so two interleaved would let the later write undo the earlier one
+let running: string | null = null;
 
-export async function track<T>(job: string, work: () => Promise<T>): Promise<T> {
-  running.set(job, (running.get(job) ?? 0) + 1);
+export async function exclusive<T>(job: string, work: () => Promise<T>): Promise<T> {
+  if (running) throw new Error(`ChessBox is busy: ${running}, try again when it finishes.`);
+  running = job;
   try {
     return await work();
   } finally {
-    const left = (running.get(job) ?? 1) - 1;
-    if (left > 0) running.set(job, left);
-    else running.delete(job);
+    running = null;
   }
-}
-
-/** the first job still running, or null when main is idle */
-export function busyWith(): string | null {
-  return running.keys().next().value ?? null;
 }

@@ -5,7 +5,7 @@ import path from "path";
 import { GAMES_DIR } from "./MainStorage";
 import { listGames, readTags, scrubNovelty } from "./NoveltyRunner";
 import { gameInfo, type GameRecord } from "../novelty/results";
-import { busyWith, track } from "./busy";
+import { exclusive } from "./busy";
 
 // imported games: list them, and delete one, a selection or a whole account (D49). Everything that
 // arrives here comes from the renderer, so every key and account is checked before any path is built
@@ -51,7 +51,7 @@ export async function deleteGames(keys: unknown): Promise<{ deleted: number; not
   }
   const wanted = new Set<string>(keys);
 
-  return guarded(async () => {
+  return exclusive("a delete", async () => {
     const files = (await listGames()).filter(g => wanted.has(g.key));
     // results first: a crash between the two steps leaves games with no results, which a re-run rebuilds
     await scrubNovelty(key => wanted.has(key));
@@ -69,9 +69,10 @@ export async function deleteAccount(account: unknown): Promise<{ deleted: number
   const dir = path.resolve(GAMES_DIR, site, username);
   if (path.dirname(path.dirname(dir)) !== path.resolve(GAMES_DIR)) throw new Error("Invalid account");
 
-  return guarded(async () => {
+  return exclusive("a delete", async () => {
     // exact names only: on Windows "Harry" would also open the "harry" folder, which isn't this account
-    if (!(await fs.promises.readdir(path.dirname(dir)).catch((): string[] => [])).includes(username)) return { deleted: 0 };
+    const siteDir = path.dirname(dir);
+    if (!fs.existsSync(siteDir) || !(await fs.promises.readdir(siteDir)).includes(username)) return { deleted: 0 };
     // a link would be followed into whatever it points at, which is never ours to delete
     if (!(await fs.promises.lstat(dir)).isDirectory()) throw new Error("Invalid account");
 
@@ -94,10 +95,4 @@ export async function deleteAccount(account: unknown): Promise<{ deleted: number
 function checkAccount(account: unknown): string {
   if (typeof account !== "string" || !ACCOUNT.test(account)) throw new Error("Invalid account");
   return account;
-}
-
-async function guarded<T>(work: () => Promise<T>): Promise<T> {
-  const job = busyWith();
-  if (job) throw new Error(`Games can't be deleted while ${job} is running. Try again when it finishes.`);
-  return track("a delete", work);
 }

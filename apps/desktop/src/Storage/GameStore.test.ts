@@ -14,7 +14,7 @@ vi.mock('electron', () => ({ app: { getPath: () => dataDir }, safeStorage: {} })
 import { deleteAccount, deleteGames, listAccountGames, listGameAccounts, MAX_KEYS_PER_DELETE } from './GameStore';
 import { loadNovelty, runNovelty, updateFinding } from './NoveltyRunner';
 import { saveNodes, saveRepertoires } from './MainStorage';
-import { track } from './busy';
+import { exclusive } from './busy';
 
 const DATA = path.join(dataDir, 'ChessBox-data');
 const GAMES = path.join(DATA, 'games');
@@ -185,6 +185,11 @@ describe('deleteAccount', () => {
     expect(fs.existsSync(path.join(GAMES, 'lichess', 'harry'))).toBe(true);
   });
 
+  it('returns 0 when that site was never imported', async () => {
+    fs.rmSync(path.join(GAMES, 'chesscom'), { recursive: true });
+    expect(await deleteAccount('chesscom/harry')).toEqual({ deleted: 0 });
+  });
+
   it.each([undefined, 'lichess/..', 'lichess/../../repertoires', 'lichess', '../lichess/harry', 'lichess/harry/', 'lichess\\harry'])(
     'refuses account %s and touches nothing', async account => {
       await expect(deleteAccount(account)).rejects.toThrow('Invalid account');
@@ -203,22 +208,58 @@ describe('deleteAccount', () => {
   });
 });
 
-describe('busy', () => {
-  it.each(['a Novelty run', 'an import', 'a delete'])('refuses both deletes while %s is running, touching nothing', async job => {
-    let finish!: () => void;
-    const running = track(job, () => new Promise<void>(resolve => { finish = resolve; }));
+// D57: index.ts wraps imports, novelty runs and verdict saves in exclusive() with these names
+describe('one job at a time', () => {
+  const OTHER_JOBS = ['an import', 'a Novelty run', 'saving a verdict'];
 
-    await expect(deleteGames(['lichess:g1'])).rejects.toThrow(`while ${job} is running`);
-    await expect(deleteAccount('lichess/harry')).rejects.toThrow(`while ${job} is running`);
+  function hold(job: string) {
+    let finish!: () => void;
+    const done = exclusive(job, () => new Promise<void>(resolve => { finish = resolve; }));
+    return { finish, done };
+  }
+
+  it.each(OTHER_JOBS)('refuses both deletes while %s is going, touching nothing', async job => {
+    const held = hold(job);
+    await expect(deleteGames(['lichess:g1'])).rejects.toThrow(`ChessBox is busy: ${job}, try again when it finishes.`);
+    await expect(deleteAccount('lichess/harry')).rejects.toThrow(`ChessBox is busy: ${job}`);
     expect(fs.existsSync(gamePath('lichess', 'harry', 'g1'))).toBe(true);
 
-    finish();
-    await running;
+    held.finish();
+    await held.done;
     expect(await deleteGames(['lichess:g1'])).toEqual({ deleted: 1, notFound: 0 });
   });
 
+  it.each(OTHER_JOBS)('refuses %s while a delete is going', async job => {
+    const deleting = deleteAccount('lichess/harry');
+    await expect(exclusive(job, async () => 'ran')).rejects.toThrow('ChessBox is busy: a delete');
+    await deleting;
+    expect(await exclusive(job, async () => 'ran')).toBe('ran');
+  });
+
+  it('refuses a second delete while one is going', async () => {
+    const first = deleteGames(['lichess:g1']);
+    await expect(deleteAccount('lichess/harry')).rejects.toThrow('ChessBox is busy: a delete');
+    expect(await first).toEqual({ deleted: 1, notFound: 0 });
+  });
+
+  it('a verdict saved after a delete does not bring the deleted games back', async () => {
+    await runNovelty('rep', 'all', undefined, ['lichess/harry']);
+    const deleting = deleteGames(['lichess:g1']);
+    await expect(exclusive('saving a verdict', () => updateFinding('rep', 'e5|Bc4|deviation', { status: 'dismissed' }))).rejects.toThrow('busy');
+    await deleting;
+    await exclusive('saving a verdict', () => updateFinding('rep', 'e5|Bc4|deviation', { status: 'dismissed' }));
+    const file = await loadNovelty('rep');
+    expect(Object.keys(file?.games ?? {})).not.toContain('lichess:g1');
+    expect(file?.findings['e5|Bc4|deviation']).toMatchObject({ games: ['lichess:g2'], status: 'dismissed' });
+  });
+
   it('is free again after a job throws', async () => {
-    await expect(track('an import', async () => { throw new Error('offline'); })).rejects.toThrow('offline');
+    await expect(exclusive('an import', async () => { throw new Error('offline'); })).rejects.toThrow('offline');
     expect(await deleteGames(['lichess:g3'])).toEqual({ deleted: 1, notFound: 0 });
+  });
+
+  it('refuses a delete with bad input before taking the lock', async () => {
+    await expect(deleteGames('nope')).rejects.toThrow('Invalid game');
+    expect(await exclusive('an import', async () => 'ran')).toBe('ran');
   });
 });
