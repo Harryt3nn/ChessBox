@@ -461,7 +461,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Alternatives rejected:** one combined channel; per-game only; delete only this account's copy; leave novelty results until the next run; wipe all novelty files; drop WeakPoints cards.
 - **Trade-off / risk:** 4 channels; `games:list` reads PGN headers (4,396 files: TBD, measure while building).
 - **Revisit if:** the list is slow on large accounts.
-- **Evidence:** TBD (A2 builds).
+- **Evidence:** `games:list` on copies of chesscom/Harry_Tennant (A4, 2026-11-29, 15 runs): 8,332 files p50 893 ms, p95 1,123 ms, 1.15 MB JSON; 4,396 files p50 445 ms. Not slow enough to trigger the revisit; Settings shows a loading state.
 - **One-liner:** Delete one game, a selection, or a whole account, and the Novelty Finder forgets them too.
 
 ### D50 · engine · Strongest Stockfish = your own native download, plus "Open on Lichess": Status: Planned · Updated: 2026-11-26 15:40
@@ -524,7 +524,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Alternatives rejected:** main returns one page at a time `{games, total}` (re-reads or needs a cache; select-all needs another call).
 - **Trade-off / risk:** the whole list crosses IPC at once (chesscom/Harry_Tennant holds 8,332 games).
 - **Revisit if:** A4's `games:list` timing on 8,332 files is slow (D49's revisit).
-- **Evidence:** TBD (A4 measuring 8,332 and 4,396 files on a copy).
+- **Evidence:** 8,332 files p50 893 ms / p95 1,123 ms, 1.15 MB over IPC; 4,396 p50 445 ms; one file at a time was 3,978 ms p50 on 8,332; all at once crashed with EMFILE, so it reads 64 at a time (TUNE) (A4, copies, 2026-11-29).
 - **One-liner:** Main hands over the whole game list; the page does the paging.
 
 ### D57 · failure modes · A game delete runs alone; imports, runs and verdict saves still run side by side: Status: Planned · Updated: 2026-11-29
