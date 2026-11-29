@@ -33,8 +33,12 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const SAN_MOVE = /^[A-Za-z0-9+#=x-]+$/;
 const SQUARE = /^[a-h][1-8]$/;
 
+// D53: ids become keys of plain objects (nodes.json, WeakPoints cards, node patches), where
+// obj["__proto__"] = x swaps the prototype instead of storing an entry; refusing them here covers every store
+const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype"]);
+
 export function isSafeId(value: unknown): value is string {
-  return typeof value === "string" && SAFE_ID.test(value);
+  return typeof value === "string" && SAFE_ID.test(value) && !RESERVED_IDS.has(value);
 }
 
 export class ImportError extends Error {}
