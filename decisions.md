@@ -418,7 +418,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** n/a.
 - **One-liner:** One agent each for features, looks and security, plus a lead.
 
-### D45 · UI · Moodboard approved; only Harry's licensed Flaticon icons, else no icons: Status: Planned · Updated: 2026-11-26
+### D45 · UI · Moodboard approved; only Harry's licensed Flaticon icons, else no icons: Status: Built · Updated: 2026-11-29
 - **Decision:** Harry approved the T34 art deco / Casino Royale moodboard (https://claude.ai/artifact/HWpo5fazbStkTH3xZjnGES), including A3's token map on `restyle-moodboard` and the 3 OFL fonts (Limelight, Jost, DM Mono) bundled as font files with their licences. His rule: no emoji and no icon-like symbols that "look too AI". The only icons are his licensed Flaticon set in `src/assets/icons/`. Where they don't fit the style, use no icon at all; an icon stays only where it's needed.
 - **Why:** generic symbols are on his avoid lists (sparkles, arrows on every button, lucide everywhere); he picked and licensed the Flaticon set to avoid that.
 - **Alternatives rejected:** a new icon library, Unicode glyphs or emoji as icons.
@@ -473,7 +473,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (measure nps on Harry's PC once built).
 - **One-liner:** Point ChessBox at a real Stockfish for full strength.
 
-### D51 · auth · An UNAUTHORIZED answer is double-checked before signing out: Status: Planned · Updated: 2026-11-26 15:40
+### D51 · auth · An UNAUTHORIZED answer is double-checked before signing out: Status: Built · Updated: 2026-11-29
 - **Decision:** Harry (2026-11-26): on an UNAUTHORIZED, the desktop calls `auth.me` once and signs out only if that is refused too (UNAUTHORIZED / NOT_FOUND, as D13). A wrong current password just shows the form error. Server unreachable during the check → stay signed in. Sign-out message: "Your session ended. Please sign in again."
 - **Why:** the server uses UNAUTHORIZED for both a dead login and a wrong current password; no server change while Harry isn't connected; one "logged out" rule everywhere.
 - **Alternatives rejected:** any UNAUTHORIZED signs out (a typo kicks you out); server answers FORBIDDEN (a D28 contract change + deploy; still possible later); reading error text (fragile).
@@ -482,7 +482,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (A4 builds).
 - **One-liner:** A wrong password never signs you out; a dead login does.
 
-### D52 · failure modes · Server said yes but the token couldn't be saved: tell the truth: Status: Planned · Updated: 2026-11-26 15:40
+### D52 · failure modes · Server said yes but the token couldn't be saved: tell the truth: Status: Built · Updated: 2026-11-29
 - **Decision:** Harry (2026-11-26): login, register and change password treat the server step as done when only the local save fails, and show a warning toast (wording A1's: "Signed in, but this device couldn't save your sign-in, so you'll need to sign in again next time ChessBox opens."). Change password also clears the stale token from disk (best effort). One helper, `adoptToken(token) → {saved}`.
 - **Why:** the server step can't be undone, so the only honest answer is partial success; register was telling people their own new username was taken.
 - **Alternatives rejected:** leave it; retry the save first; save the token unencrypted (reopens D7).

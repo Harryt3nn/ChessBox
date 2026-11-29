@@ -51,14 +51,14 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D58 (Planned): no multi-threaded WASM Stockfish; native Stockfish (D50) is the speed path.
 - D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
-- D52 (Planned): Server yes + token not saved → action counts as done, warning toast.
-- D51 (Planned): UNAUTHORIZED double-checked with auth.me before signing out.
+- D52 (Built): Server yes + token not saved → action counts as done, warning toast.
+- D51 (Built): UNAUTHORIZED double-checked with auth.me before signing out.
 - D50 (Planned): Strongest Stockfish = native download set in Settings (fallback built-in) + Open on Lichess.
 - D49 (Planned): Delete imported games per game / selected / account; novelty scrubbed; Settings section.
 - D47 (Built): An import saves only nodes reachable from the ticked repertoires, enforced in main.
 - D48 (Built): Lichess imports: 30 s connect, 60 s idle (TUNE), keep saved games, report the count.
 - D46 (Verified): WeakPoints Open in board sits under the drill text after you answer; the drill pauses for Next (replaces auto-advance).
-- D45 (Planned): Moodboard approved, rich not minimal (sunburst + chevron band stay); only Harry's Flaticon icons, otherwise no icon; no emoji or symbol icons.
+- D45 (Built): Moodboard approved, rich not minimal (sunburst + chevron band stay); only Harry's Flaticon icons, otherwise no icon; no emoji or symbol icons.
 - D43 (Planned): A password change signs out other devices via `User.tokenVersion`; the changing device gets a fresh token; any UNAUTHORIZED signs the desktop out; old tokens count as version 0.
 - D42: Four agents work in parallel (A1 lead + GUI, A2 repertoires, A3 board, A4 server + QA); all 4 review every branch, only A1 merges and writes plan docs (`agents/TEAM.md`).
 - D13: A saved session is cleared only when the server answers `UNAUTHORIZED` or `NOT_FOUND` (deleted account); unreachable / erroring server → stay signed in, toast, local features keep working.
