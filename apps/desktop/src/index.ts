@@ -10,7 +10,7 @@ import { importLichess } from "./Storage/LichessImporter";
 import { listAccounts, loadNovelty, runNovelty, updateFinding, type FindingUpdate } from "./Storage/NoveltyRunner";
 import { weakpointsGrade, weakpointsQueue } from "./Storage/WeakPoints";
 import { deleteAccount, deleteGames, listAccountGames, listGameAccounts } from "./Storage/GameStore";
-import { exclusive } from "./Storage/busy";
+import { alongside } from "./Storage/busy";
 import {
   loadFolders,
   saveFolders,
@@ -91,7 +91,7 @@ ipcMain.handle(
 
 ipcMain.handle("import-lichess", async (_event, username: string) => {
   try {
-    const result = await exclusive("an import", () => importLichess(username));
+    const result = await alongside("an import", () => importLichess(username));
     return result;
   } catch (err) {
     console.error("Lichess import failed:", err);
@@ -106,7 +106,7 @@ ipcMain.handle("import-lichess", async (_event, username: string) => {
 
 ipcMain.handle("import-chesscom", async (_event, username: string) => {
   try {
-    const result = await exclusive("an import", () => importChesscom(username));
+    const result = await alongside("an import", () => importChesscom(username));
     return result;
   } catch (err) {
     console.error("Chess.com import failed:", err);
@@ -123,7 +123,7 @@ ipcMain.handle("import-chesscom", async (_event, username: string) => {
 ipcMain.handle("novelty:run", (event, repertoireId: unknown, mode: unknown, accounts: unknown) => {
   if (typeof repertoireId !== "string" || (mode !== "latest" && mode !== "all")) throw new Error("Invalid novelty run");
   const picked = Array.isArray(accounts) ? accounts.filter((a): a is string => typeof a === "string") : undefined;
-  return exclusive("a Novelty run", () => runNovelty(repertoireId, mode, (done, total) => event.sender.send("novelty:progress", done, total), picked));
+  return alongside("a Novelty run", () => runNovelty(repertoireId, mode, (done, total) => event.sender.send("novelty:progress", done, total), picked));
 });
 
 ipcMain.handle("novelty:accounts", () => listAccounts());
@@ -135,10 +135,10 @@ ipcMain.handle("novelty:load", (_event, repertoireId: unknown) => {
 
 ipcMain.handle("novelty:update", (_event, repertoireId: unknown, key: unknown, update: unknown) => {
   if (typeof repertoireId !== "string" || typeof key !== "string" || !update || typeof update !== "object") throw new Error("Invalid finding update");
-  return exclusive("saving a verdict", () => updateFinding(repertoireId, key, update as FindingUpdate));
+  return alongside("saving a verdict", () => updateFinding(repertoireId, key, update as FindingUpdate));
 });
 
-// imported games (D49): main checks every key and account; deletes share the one-job-at-a-time lock (D57)
+// imported games (D49): main checks every key and account; a delete runs alone (D57)
 ipcMain.handle("games:accounts", () => listGameAccounts());
 
 ipcMain.handle("games:list", (_event, account: unknown) => listAccountGames(account));

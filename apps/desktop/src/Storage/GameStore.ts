@@ -5,7 +5,7 @@ import path from "path";
 import { GAMES_DIR } from "./MainStorage";
 import { listGames, readTags, scrubNovelty } from "./NoveltyRunner";
 import { gameInfo, type GameRecord } from "../novelty/results";
-import { exclusive } from "./busy";
+import { alone } from "./busy";
 
 // imported games: list them, and delete one, a selection or a whole account (D49). Everything that
 // arrives here comes from the renderer, so every key and account is checked before any path is built
@@ -51,7 +51,7 @@ export async function deleteGames(keys: unknown): Promise<{ deleted: number; not
   }
   const wanted = new Set<string>(keys);
 
-  return exclusive("a delete", async () => {
+  return alone(async () => {
     const files = (await listGames()).filter(g => wanted.has(g.key));
     // results first: a crash between the two steps leaves games with no results, which a re-run rebuilds
     await scrubNovelty(key => wanted.has(key));
@@ -69,7 +69,7 @@ export async function deleteAccount(account: unknown): Promise<{ deleted: number
   const dir = path.resolve(GAMES_DIR, site, username);
   if (path.dirname(path.dirname(dir)) !== path.resolve(GAMES_DIR)) throw new Error("Invalid account");
 
-  return exclusive("a delete", async () => {
+  return alone(async () => {
     // exact names only: on Windows "Harry" would also open the "harry" folder, which isn't this account
     const siteDir = path.dirname(dir);
     if (!fs.existsSync(siteDir) || !(await fs.promises.readdir(siteDir)).includes(username)) return { deleted: 0 };
