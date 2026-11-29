@@ -25,7 +25,7 @@ The server only handles accounts. It runs on a Raspberry Pi and is meant to be r
 
 These are kept until the account is deleted.
 
-The server also keeps a log line for each request it receives, with your IP address and the address that was requested. Passwords and request bodies are not logged. For now these log lines are kept with no time limit.
+The server also keeps a log line for each request it receives, with your device's Tailscale IP address (not your public one) and the address that was requested. Passwords and request bodies are not logged. For now these log lines are kept with no time limit. To rate-limit sign-in and sign-up, the server also holds your IP address and username in memory for up to an hour; this is never written to disk.
 
 There is no way to delete an account from inside the app yet. Until there is, ask Harry and it will be deleted by hand.
 

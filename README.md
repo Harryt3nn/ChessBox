@@ -148,7 +148,7 @@ Copy-Item -Recurse ..\..\node_modules\electron .\node_modules\electron
 
 ## Security
 
-- Passwords are hashed with Argon2id, and login takes the same time whether or not the username exists.
+- Passwords are hashed with Argon2id, and login does the same hashing work whether or not the username exists, so it takes about the same time.
 - Sessions are JWTs that last 3 days, stored on disk encrypted by the operating system.
 - Login and registration are rate-limited, and browsers can only call the API from an allow-list of origins (CORS).
 - The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file, including refusing ids such as `__proto__` that could tamper with JavaScript objects.
@@ -159,7 +159,7 @@ The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCH
 ## Coming soon
 
 **Before launch: testing and hardening**
-- A penetration-test pass over the API and the desktop app. Most items are checked; the fixes so far (including a pinned JWT algorithm) wait on the next server deploy.
+- A penetration-test pass over the API and the desktop app. Every item on the list has been triaged. Of the two holes found, reserved ids in imported files are fixed in the app; the other, pinning the JWT algorithm, waits on the next server deploy.
 - Changing your password signs out your other devices. Built and tested on the server, deploying with the same update.
 - Electron locked down further: only clipboard access allowed, and every IPC call checked to come from the app's own page.
 - A stricter Content Security Policy for packaged builds, and the Stockfish licence text shipped with them.
