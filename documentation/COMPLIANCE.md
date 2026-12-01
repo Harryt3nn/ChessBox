@@ -46,8 +46,8 @@ Status: ✅ done · 🟡 done in the repo, goes live with a release task · ❌ 
 
 | Service | Terms checked | Status |
 |---|---|---|
-| Chess.com Published-Data API | Serial access unlimited; parallel may 429; User-Agent with contact recommended; respect their IP | ✅ imports are serial. Recommended: send a `User-Agent` naming ChessBox (🟢 at R6) |
-| Lichess API | lichess.org/api refused automated reading (WEAK) | ❌ Harry to read lichess.org/api by hand. The importer already streams one request at a time |
+| Chess.com Published-Data API | Serial access unlimited; parallel may 429; User-Agent with contact recommended; respect their IP | ✅ imports are serial and send `User-Agent: ChessBox (+https://github.com/Harryt3nn/ChessBox)` |
+| Lichess API | API reference v2.0.183 (read 2026-12-01): every request MUST carry a `User-Agent` naming the app, site or a contact; only one request at a time; on 429 wait a minute and slow down | 🟡 desktop importer: one request at a time, User-Agent sent, a 429 is shown and never retried. **Server** username check (`connection.ts`) sends no User-Agent yet: add with R1 |
 | Cloudflare | DPA v6.4 | 🟡 see above |
 | update.electronjs.org | free for public GitHub repos | 🟡 named in `PRIVACY.md`; built in R6 |
 

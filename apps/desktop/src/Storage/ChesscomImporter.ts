@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { ensureDirs, CHESSCOM_DIR } from "./MainStorage";
 import { isSafeId } from "../importsAndExports/sanitiseImport";
+import { USER_AGENT } from "./userAgent";
 
 export interface ChesscomImportResult {
   ok: boolean;
@@ -50,6 +51,7 @@ export async function importChesscom(username: string): Promise<ChesscomImportRe
 
   try {
     const archivesRes = await fetch(`https://api.chess.com/pub/player/${username}/games/archives`, {
+      headers: { "User-Agent": USER_AGENT },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
@@ -66,7 +68,10 @@ export async function importChesscom(username: string): Promise<ChesscomImportRe
       // Skip a single bad month (network error, bad status, malformed JSON) rather than failing the whole import
       let gamesData: Partial<ChesscomGamesResponse>;
       try {
-        const gamesRes = await fetch(archiveUrl, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+        const gamesRes = await fetch(archiveUrl, {
+          headers: { "User-Agent": USER_AGENT },
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
         if (!gamesRes.ok) continue;
         gamesData = await gamesRes.json();
       } catch {
