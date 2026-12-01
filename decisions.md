@@ -546,3 +546,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** ~4 s per verdict at depth 18 (📊 Latest).
 - **One-liner:** Speed comes from a real native Stockfish, not threads in the browser.
 
+
+### D59 · config · The API address is fixed per build: Status: Built · Updated: 2026-12-01
+- **Decision:** `CHESSBOX_API_URL` at package time sets the tRPC URL (webpack DefinePlugin); without it the build points at the Pi over Tailscale, as before. The client caps batches at 10 calls (`maxItems`) to match the hardening doc (`FRONTEND_CHANGES.md`). Harry: "assume there could be other users"; Claude's recommendation (build-time over a runtime config file) taken.
+- **Why:** Downloaded demo builds need the public address baked in; nobody should have to edit a config file. Least code, no new config surface for main to sanitise.
+- **Alternatives rejected:** runtime JSON in `%APPDATA%/ChessBox` (a new input to sanitise, no user needs it); keep hard-coding (no way to ship a public build).
+- **Trade-off / risk:** changing the address means a new release. Fallback: add a runtime override later if self-hosting matters.
+- **Revisit if:** users need to point the app at their own server.
+- **Evidence:** desktop tests green, tsc clean, lint 0 errors (branch `api-url-and-batch-cap@3654b3b`, 2026-12-01).
+- **One-liner:** each release knows its server address; the client never sends more than 10 calls per batch.
