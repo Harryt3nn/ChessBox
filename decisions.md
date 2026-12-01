@@ -560,7 +560,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Decision:** Harry picked a Cloudflare Tunnel (`cloudflared` on the Pi dials out; Cloudflare serves `https://<api domain>`). No router ports open. Reverses D6 (Tailscale only) for the API; Postgres stays unpublished. Server CORS allows `null` (packaged Electron) and `http://localhost:3000` (dev).
 - **Why:** Harry is the main user but wants anyone (employers) to be able to download and use it. The Pi is also his adblocker, so no inbound door onto the home network; home IP stays hidden; free HTTPS and flood protection.
 - **Alternatives rejected:** port 443 forwarded to Caddy (home IP public, an API bug is a foothold next to his DNS); cloud VPS (monthly cost and a DB move, kept as the path if real users arrive).
-- **Trade-off / risk:** a new outside service; Cloudflare sees decrypted traffic, passwords included. The domain's DNS has to be on Cloudflare. `null` origin is low-risk because auth is a Bearer token, not cookies.
+- **Trade-off / risk:** a new outside service; Cloudflare sees decrypted traffic, passwords included. The domain's DNS has to be on Cloudflare (it is: Harry bought the domain from Cloudflare on 2026-11-30). `null` origin is low-risk because auth is a Bearer token, not cookies.
 - **Revisit if:** real user numbers grow (move to a VPS: a DNS change, D59), or Harry's own VPN replaces it.
 - **Evidence:** TBD (measure after setup: health check from outside Tailscale).
 - **One-liner:** the API is public over HTTPS without opening a single port at home.
