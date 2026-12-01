@@ -5,7 +5,7 @@
 ChessBox is a desktop app built with **Electron + React + TypeScript** using Electron Forge
 with the webpack-typescript template. Repertoires, positions and imported games are stored
 locally on disk. Accounts live on a small self-hosted API (Fastify + tRPC + PostgreSQL in
-Docker on a Raspberry Pi, reached over Tailscale), which handles sign-up, sign-in and
+Docker on a Raspberry Pi, published through a Cloudflare Tunnel, D60), which handles sign-up, sign-in and
 linked Chess.com / Lichess usernames.
 
 The project is two git repositories:
@@ -32,7 +32,7 @@ Tech Stack
   "hash-wasm (Argon2id)"
   "JWT"
   "Docker"
-  "Tailscale"
+  "Cloudflare Tunnel"
 }
 
 ---
@@ -270,7 +270,7 @@ point back at `https://api.chess.com/pub/player/...`. Games already on disk are 
 
 ```
 Desktop (tRPC client, src/trpc.ts)
-    ↓ HTTP over Tailscale :3001, Authorization: Bearer <JWT>
+    ↓ HTTPS via Cloudflare Tunnel (address set per build, D59), Authorization: Bearer <JWT>, batches ≤ 10 calls
 Fastify  — CORS allow-list, 64 KB body limit, global 300 req/min/IP limit, security headers
     ↓
 tRPC     — createContext() resolves the session from the JWT
@@ -308,7 +308,7 @@ server-side revocation.
 | Sessions | JWT, token encrypted at rest with `safeStorage` |
 | Server errors | No stack traces and generic messages for internal errors in production; readable validation messages |
 | Server config | Refuses to start without `JWT_SECRET` and `DATABASE_URL`; runs as non-root in Docker |
-| Network | API only reachable on the tailnet; Postgres not published; CORS allow-list (`CORS_ORIGINS`) |
+| Network | API published only through a Cloudflare Tunnel (no inbound ports, D60); Postgres not published; CORS allow-list (`CORS_ORIGINS` = `null` for packaged builds, `http://localhost:3000` for dev); request logs kept 30 days (D63) |
 | Upstream calls | Chess usernames limited to `[A-Za-z0-9_-]`, URL-encoded, 8 s timeout |
 | Electron | Sandboxed renderer, no Node integration, new windows / navigation / webviews blocked |
 | Local files | Renderer can only read dialog-picked files; ids validated before becoming file names; IPC payloads re-sanitised in main |
