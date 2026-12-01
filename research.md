@@ -150,3 +150,25 @@ One `Pass n` per research question (CLAUDE.md §9). Grep by pass number; never r
 
 ### Not read (blocked)
 - lichess.org/api and lichess.org/terms-of-service returned 403, and syzygy-tables.info returned a bot check. Still unknown: a ToS clause on automated use, and the official 7-piece size.
+
+## Pass 6 · 2026-12-01 · Legal requirements for a free public desktop app with accounts (R4)
+**Recommendation:** treat ChessBox as covered by UK GDPR. Once strangers can sign up, it is no longer "purely personal or household activity". So: a privacy notice with the Art. 13 items, in-app account deletion (Art. 17), set retention periods (30-day logs, D63), a 13+ age line, Cloudflare named as a processor. Licences: ship the GPL text + source directions for Stockfish (done, `apps/desktop/legal/`), plus the OFL and MIT/BSD notices. ICO fee: likely owed unless an exemption fits; Harry runs the ICO self-assessment (not legal advice).
+
+**KEEP**
+- legislation.gov.uk, UK GDPR Art. 2(2): the exclusion covers only "processing … by an individual in the course of a purely personal or household activity". A public sign-up falls outside it (our reasoning on the wording).
+- legislation.gov.uk, UK GDPR Art. 13(1)–(2): the privacy notice must give controller identity + contact, purposes + lawful basis, legitimate interests if relied on, recipients, third-country transfers, retention, the rights list, the right to complain to the controller (s.164A DPA 2018, inserted 19 Jun 2026) and to the ICO, whether data is required, and any automated decisions.
+- legislation.gov.uk, UK GDPR Art. 17(1): erasure "without undue delay" on listed grounds. ICO right-to-erasure page: respond within one month (extendable by two); backups must be put "beyond use" until overwritten, and you have to tell people that.
+- legislation.gov.uk, UK GDPR Art. 8(1): UK age of consent for information society services is 13 (changeable to 13–16 by regulations since 29 Apr 2026).
+- gnu.org GPL-3.0 §6(d): the source may sit on "a different server (operated by you or a third party)" with "clear directions next to the object code"; you stay responsible for keeping it available. GPL FAQ (#SourceAndBinaryOnDifferentSites) agrees. GPL FAQ (#MereAggregation, #GPLPlugins): pipes, sockets and command-line arguments are "normally used between two separate programs", so an MIT app that drives Stockfish over UCI messages can bundle it as an aggregate.
+- ICO data protection fee exemptions page: no fee only if processing is *only* for listed purposes (personal / household, not-for-profit, …). The page doesn't define them; tiers aren't on it.
+- Chess.com Published-Data API page: serial access unlimited, parallel requests may get 429; a User-Agent with contact info is recommended, not required; respect their IP (pieces, boards, sounds).
+- Cloudflare customer DPA v6.4 (3 Apr 2026): clause 2.3 "Cloudflare is a Processor"; it forms part of the self-serve agreement. Whether free plans are covered isn't stated on the page.
+
+**WEAK** (search snippet only; the ICO pages refused automated fetch)
+- ICO right-to-be-informed: privacy info must be proactively shown at collection, in plain language. Matches Art. 13, so it's safe to act on.
+- ICO Children's code: covers apps "likely to be accessed by children" (under 18) in the UK; "likely" means more probable than not. Whether a chess training app meets that is open. Fallback: say 13+ in the Terms and collect nothing beyond the account.
+- ICO storage-limitation page: not read. Retention rests on Art. 13(2)(a) plus our reasoning (30 days, D63).
+- Lichess API terms: lichess.org/api returned 403; the GitHub docs repo has no terms. The importer already streams one request at a time (D47/D48). Re-check by hand.
+
+**DO NOT USE**
+- none

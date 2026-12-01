@@ -573,3 +573,21 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** users hit the SmartScreen wall, or macOS demand appears.
 - **Evidence:** TBD (first tagged release).
 - **One-liner:** push a tag, CI builds and publishes Windows + Linux installers.
+
+### D62 · data · Delete your account (T40, option A): Status: Planned · Updated: 2026-12-01
+- **Decision:** Harry picked A: Settings has a danger-zone "Delete account" that asks for your password; the server deletes the `User` row (username, email, hash, linked site names, token version); this device forgets its token; other devices sign out on their next request (D13 already treats `NOT_FOUND` as signed out). Local files stay.
+- **Why:** UK GDPR Art. 17 once the app is public (research Pass 6); password re-entry matches the change-password re-auth rule; after the MVP all storage moves to the database (Pending), so a local wipe would be short-lived work.
+- **Alternatives rejected:** B: also wipe local data (big irreversible delete in main, and T44 already deletes games per account); C: confirm by typing the username (anyone at an unlocked PC could do it).
+- **Trade-off / risk:** someone may expect local data to go too; PRIVACY.md says it stays and how to remove it. Request logs keep the IP for up to 30 days (D63).
+- **Revisit if:** storage moves to the database (then delete covers everything).
+- **Evidence:** TBD (server + desktop tests, R2).
+- **One-liner:** one password-confirmed button deletes everything the server knows about you.
+
+### D63 · data · Server request logs kept 30 days: Status: Planned · Updated: 2026-12-01
+- **Decision:** Harry picked 30 days for API request logs (IP, time, path). He also suggested backing the files up locally: what that covers (logs, the database, or both) and where is still open (plan §0 Pending).
+- **Why:** long enough to investigate abuse, short enough to defend under storage limitation (Art. 5(1)(e)); stated in PRIVACY.md.
+- **Alternatives rejected:** 7 days (too short to notice slow abuse); errors only (loses the trail when something goes wrong).
+- **Trade-off / risk:** anything older than 30 days can't be investigated. Backups must put deleted accounts "beyond use" (ICO).
+- **Revisit if:** abuse shows up that needs longer, or Cloudflare's own logs cover the need.
+- **Evidence:** TBD (server rotation built and checked, R1 / R5).
+- **One-liner:** server logs delete themselves after 30 days.
