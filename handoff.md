@@ -13,6 +13,13 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-01 · v1 release prep (single agent)
+- **Done:** D59–D66 logged. `api-url-and-batch-cap@3654b3b` (API URL per build, batch cap 10). `release-legal-prep` (licences in `resources/legal/`, 91 unused icons removed, User-Agent on importers, PRIVACY / TERMS / COMPLIANCE / legal.md, `documentation/PREDEPLOY.md`). Research Passes 6–7. Google sign-in dropped (D65).
+- **In progress:** nothing uncommitted. Both branches wait on Harry's `npm start` before merging to `main`.
+- **Next step:** read `documentation/PREDEPLOY.md` on `release-legal-prep`. Once the server is pushed: R1 → R2 → R7 → R4 → R5 → R6.
+- **Gotchas:** server `origin/main` still `0ab5ac2` (Harry fixing a merge conflict); don't touch the submodule until he pushes. Deploy the server before the desktop (D9). Untracked `FRONTEND_CHANGES.md` at the repo root is Harry's hardening spec: keep it.
+- **Commands to run:** `./ctx.sh sync` · `git -C vendor/chessbox-server fetch && git -C vendor/chessbox-server log --oneline -3 origin/main` · `cd apps/desktop && npm test`
+
 ## 2026-11-29 · A1 lead session · Harry stopped all 4 agents
 - **Done:** lanes renumbered (D55: A2 UI, A3 Security, A4 Features); merged T47, T42 + T43 (README at root), T37 restyle, T46, T49 → `main@e652ea7` (252 tests); D56–D58 logged (D57 narrowed after A4's finding).
 - **In progress:** T48 `electron-permissions@a08a754` (3 approvals, waits on Harry's Copy FEN / PGN click) · T44 `delete-games@87f7052` (needs re-review after A3's lstat fix) + `settings-imported-games@a3f07ce` (UI, stacked) · T50 `repertoire-tree-memory` (no edits). Nothing uncommitted anywhere; no dev app running.
