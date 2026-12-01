@@ -51,6 +51,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D58 (Planned): no multi-threaded WASM Stockfish; native Stockfish (D50) is the speed path.
 - D59 (Built): API address set per build via `CHESSBOX_API_URL` (default: Pi over Tailscale); batches capped at 10 calls.
 - D60 (Planned): API public via Cloudflare Tunnel, no open ports at home (reverses D6 for the API); CORS allows `null` + localhost:3000.
+- D61 (Planned): GitHub Actions builds Windows (auto-update) + Linux (.deb/.rpm) installers on a `v*` tag; macOS "coming soon".
 - D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
 - D52 (Built): Server yes + token not saved → action counts as done, warning toast.
@@ -68,7 +69,6 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 **Pending / Unconfirmed** (*not decided*; each with the condition that decides it):
 - Deadline: MVP deadline is soon, no fixed date (Harry 2026-11-29: "assume MVP deadline is soon and just get as much done as possible"). *Set a date if one appears.*
 - Storage after MVP: Harry 2026-12-01 wants "full db storage with no filesystem storage" post-MVP (reverses D3). *Decide the schema and migration when MVP ships.*
-- MVP shape: Harry 2026-12-01 wants the MVP as a downloadable demo on his website, "fully launched, even if just a v1". *Installer, signing, updates and hosting still to pick.*
 
 **Active gates** (date · what must work · what we fall back to if it doesn't):
 - {{none yet: set from Harry's feature md}}

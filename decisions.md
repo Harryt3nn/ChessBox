@@ -564,3 +564,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** real user numbers grow (move to a VPS: a DNS change, D59), or Harry's own VPN replaces it.
 - **Evidence:** TBD (measure after setup: health check from outside Tailscale).
 - **One-liner:** the API is public over HTTPS without opening a single port at home.
+
+### D61 · release · Releases are built by GitHub Actions: Status: Planned · Updated: 2026-12-01
+- **Decision:** Harry picked GitHub Actions: pushing a `v*` tag builds the Windows installer (Squirrel, unsigned, auto-update via `update-electron-app` + update.electronjs.org) and Linux `.deb` + `.rpm` (no auto-update) on clean runners and attaches them to a GitHub Release; the website links to the latest release; macOS shown as "coming soon".
+- **Why:** both installers always come from the same commit; no skipped Linux uploads; each release links to its build log (reproducible, auditable, reads well to employers).
+- **Alternatives rejected:** hand builds on Windows + WSL (environments drift, uncommitted files leak in, steps get skipped); plain zip (no installer, no updates); signed Windows build (about $10/month, later); macOS (Apple blocks unsigned apps, $99/year).
+- **Trade-off / risk:** a workflow file to maintain; SmartScreen warning until signed; Linux users update by hand.
+- **Revisit if:** users hit the SmartScreen wall, or macOS demand appears.
+- **Evidence:** TBD (first tagged release).
+- **One-liner:** push a tag, CI builds and publishes Windows + Linux installers.
