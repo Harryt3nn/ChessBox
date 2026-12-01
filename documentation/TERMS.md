@@ -21,4 +21,4 @@ you agree to these terms.
 9. **Changes.** If these terms change, the date above changes and the release notes say so.
 10. **Law.** These terms are governed by the law of England and Wales.
 
-Contact: {{contact email}}.
+Contact: contact@harrytennant.dev.

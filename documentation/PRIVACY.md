@@ -3,7 +3,7 @@
 **Last updated:** 1 December 2026 · applies to ChessBox v1 and later
 
 ChessBox is a free chess training app made by Harry Tennant, an individual in the UK. Harry is the
-data controller for the ChessBox server. Contact: {{contact email}}.
+data controller for the ChessBox server. Contact: contact@harrytennant.dev.
 
 The short version: your repertoires, games and training stay on your computer. The server only keeps
 your account. You can delete your account from inside the app at any time.
@@ -70,7 +70,7 @@ Stockfish runs entirely on your computer. ChessBox uses no cookies, analytics or
 You can ask to see, correct, export or delete your data, or object to how it's used. Most of this you can
 do in the app: Settings lets you change your username and password, unlink sites and **delete your
 account**, which removes everything the server holds about you straight away (logs age out within 30 days).
-For anything else, email {{contact email}}. You'll get an answer within one month.
+For anything else, email contact@harrytennant.dev. You'll get an answer within one month.
 
 If you're unhappy with how your data is handled, tell Harry first. You can also complain to the
 Information Commissioner's Office (ico.org.uk).

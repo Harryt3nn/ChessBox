@@ -14,10 +14,10 @@ Status: ✅ done · 🟡 done in the repo, goes live with a release task · ❌ 
 
 | Requirement | Source | Status | Evidence / what's left |
 |---|---|---|---|
-| Privacy notice with every Art. 13 item (controller + contact, purposes, lawful basis, recipients, transfers, retention, rights, complaints) | Art. 13 | ❌ | `PRIVACY.md` has every item except a **contact email** (`{{contact email}}`, Harry to fill) |
+| Privacy notice with every Art. 13 item (controller + contact, purposes, lawful basis, recipients, transfers, retention, rights, complaints) | Art. 13 | ✅ | `PRIVACY.md`, contact `contact@harrytennant.dev` (Cloudflare Email Routing) |
 | Show the notice at sign-up, not just on a website | Art. 13 "at the time when personal data are obtained"; ICO (WEAK) | ❌ | Needs a "Privacy notice · Terms" link on the sign-up form (R2/R4) |
 | Delete your account yourself | Art. 17 | ❌ | D62 (option A) chosen; server endpoint + Settings button to build (R2) |
-| Answer other rights requests within one month | ICO right to erasure; Art. 12 | 🟡 | Contact email in `PRIVACY.md` once filled |
+| Answer other rights requests within one month | ICO right to erasure; Art. 12 | ✅ | Contact email in `PRIVACY.md` |
 | Retention periods set and kept | Art. 5(1)(e), Art. 13(2)(a) | ❌ | Logs 30 days (D63) not yet enforced on the server (R1/R5). Accounts: until deleted |
 | Backups: deleted accounts put "beyond use" | ICO right to erasure | 🟡 | Stated in `PRIVACY.md`. Backup plan itself is pending (D63) |
 | Collect only what's needed | Art. 5(1)(c) | ❌ | **Email is collected but never used** (T41). Keep it and name a use (account recovery later), or stop collecting it: a 🟠 |
@@ -52,8 +52,7 @@ Status: ✅ done · 🟡 done in the repo, goes live with a release task · ❌ 
 | update.electronjs.org | free for public GitHub repos | 🟡 named in `PRIVACY.md`; built in R6 |
 
 ## Before v1 ships (in `tasks.md`, R1–R6)
-1. Fill `{{contact email}}` in `PRIVACY.md` and `TERMS.md`.
-2. Account deletion (R2), and a Privacy · Terms link on the sign-up form.
-3. Server: 30-day log retention, hardening, deploy (R1, R5).
-4. Decide on email collection (🟠) and run the ICO fee self-assessment.
-5. Release workflow attaches the Stockfish source (R6).
+1. Account deletion (R2), and a Privacy · Terms link on the sign-up form.
+2. Server: 30-day log retention, hardening, deploy (R1, R5).
+3. Decide on email collection (🟠) and run the ICO fee self-assessment.
+4. Release workflow attaches the Stockfish source (R6).
