@@ -20,7 +20,7 @@ Status: ✅ done · 🟡 done in the repo, goes live with a release task · ❌ 
 | Answer other rights requests within one month | ICO right to erasure; Art. 12 | ✅ | Contact email in `PRIVACY.md` |
 | Retention periods set and kept | Art. 5(1)(e), Art. 13(2)(a) | ❌ | Logs 30 days (D63) not yet enforced on the server (R1/R5). Accounts: until deleted |
 | Backups: deleted accounts put "beyond use" | ICO right to erasure | 🟡 | Stated in `PRIVACY.md`. Backup plan itself is pending (D63) |
-| Collect only what's needed | Art. 5(1)(c) | ❌ | **Email is collected but never used** (T41). Keep it and name a use (account recovery later), or stop collecting it: a 🟠 |
+| Collect only what's needed | Art. 5(1)(c) | 🟡 | Email kept for verification and password reset (D64, R7). `PRIVACY.md` gets the purpose when R7 ships |
 | Security of processing | Art. 32 | 🟡 | Argon2id, HS256-pinned JWTs, rate limits, HTTPS via Cloudflare, Postgres unpublished. Pentest fixes not deployed yet (R1, R5) |
 | Processor contract with Cloudflare | Art. 28 | 🟡 | Cloudflare's customer DPA says it is a processor and forms part of the self-serve agreement. Free-plan coverage isn't stated: check the dashboard's DPA acceptance |
 | International transfer (Cloudflare, USA) named | Art. 13(1)(f) | ✅ | In `PRIVACY.md` |
@@ -54,5 +54,5 @@ Status: ✅ done · 🟡 done in the repo, goes live with a release task · ❌ 
 ## Before v1 ships (in `tasks.md`, R1–R6)
 1. Account deletion (R2), and a Privacy · Terms link on the sign-up form.
 2. Server: 30-day log retention, hardening, deploy (R1, R5).
-3. Decide on email collection (🟠) and run the ICO fee self-assessment.
+3. Email verification + password reset (R7), then run the ICO fee self-assessment.
 4. Release workflow attaches the Stockfish source (R6).
