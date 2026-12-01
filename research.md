@@ -164,11 +164,12 @@ One `Pass n` per research question (CLAUDE.md §9). Grep by pass number; never r
 - Chess.com Published-Data API page: serial access unlimited, parallel requests may get 429; a User-Agent with contact info is recommended, not required; respect their IP (pieces, boards, sounds).
 - Cloudflare customer DPA v6.4 (3 Apr 2026): clause 2.3 "Cloudflare is a Processor"; it forms part of the self-serve agreement. Whether free plans are covered isn't stated on the page.
 
+- Lichess API reference (OpenAPI spec v2.0.183, supplied by Harry 2026-12-01): every request "MUST include a `User-Agent` header" naming the app, site or a contact; "Only make one request at a time"; on 429 wait about a minute and reduce frequency. The spec itself is AGPL-3.0, which covers Lichess's code, not apps calling the API (AGPL §0: network interaction "is not conveying").
+
 **WEAK** (search snippet only; the ICO pages refused automated fetch)
 - ICO right-to-be-informed: privacy info must be proactively shown at collection, in plain language. Matches Art. 13, so it's safe to act on.
 - ICO Children's code: covers apps "likely to be accessed by children" (under 18) in the UK; "likely" means more probable than not. Whether a chess training app meets that is open. Fallback: say 13+ in the Terms and collect nothing beyond the account.
 - ICO storage-limitation page: not read. Retention rests on Art. 13(2)(a) plus our reasoning (30 days, D63).
-- Lichess API terms: lichess.org/api returned 403; the GitHub docs repo has no terms. The importer already streams one request at a time (D47/D48). Re-check by hand.
 
 **DO NOT USE**
 - none
