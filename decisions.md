@@ -601,7 +601,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (R7).
 - **One-liner:** your email is how you get back in when you forget your password.
 
-### D65 · auth · Sign in with Google as well as a password: Status: Planned · Updated: 2026-12-01
+### D65 · auth · Sign in with Google as well as a password: Status: Dropped · Updated: 2026-12-01
 - **Decision:** Harry 2026-12-01: "there is no google sign in either, I want this." Google sign-in comes alongside username + password + email reset (D64), not instead of it. Shape follows research Pass 4: system browser + loopback redirect + PKCE from Electron main; the server verifies Google's ID token and issues our own JWT; accounts keyed on Google's `sub`, never on email. Timing (before v1 or straight after), account model and Google consent-screen publishing are open 🟠s.
 - **Why:** quicker sign-up for people trying the app; no password to forget.
 - **Alternatives rejected:** Google only (F3's original "instead of email verification"; Harry now wants both).
@@ -609,3 +609,4 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** Google's audience rules force verification for basic scopes.
 - **Evidence:** TBD (F3).
 - **One-liner:** sign in with Google or with a password, your choice.
+- **Dropped 2026-12-01:** Harry: "scrap sign in with google. Lets verify emails instead." Email verification + reset (D64) is the recovery path. Research Pass 4 stays as the reference if it comes back.

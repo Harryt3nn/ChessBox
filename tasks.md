@@ -83,7 +83,7 @@ Work **▶ Now** top to bottom. Tags: `[🟠 your call: …]` = a design decisio
 - [ ] **T48 · Electron permissions + IPC sender check (A4, D54)** · Done when: only clipboard write is granted (Copy FEN / PGN still works), everything else is denied, every IPC handler rejects a sender that isn't the app's page; tested.
 - **Server work paused (Harry 2026-11-26: not connected to the server, frontend first).** T38 local-server tests, T39, F3, T40 and the Pi deploy wait.
 - [ ] **F2 · Strongest Stockfish (D50: native download in Settings + Open on Lichess; A2 sends the IPC contract 🟠 first, after T44)** · Harry: "if there is any way to get the strongest version of stockfish, either a link to a web page. run this by me first".
-- [ ] **F3 · Google sign-in alongside passwords (D65; Harry 2026-12-01 wants both; 🟠s: timing, account model, consent screen)** · Harry: "no email verification, I would ideally like to sign in with google to save on all of this stuff".
+- [ ] ~~**F3 · Google sign-in**~~ Dropped 2026-12-01 (D65): Harry scrapped it for email verification (R7, D64).
 
 **A2 · UI** (was A3)
 - [x] **T34 · Moodboard: art deco / Casino Royale** · Done when: a moodboard (palette with hex codes, type pairing with licences, ornament / border motifs, button and card treatments, 6–10 references with links) matched to `src/assets/icons/`, checked against both avoid lists in `system.md`, sent to A1 for Harry. Harry may change it a lot.
