@@ -591,3 +591,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** abuse shows up that needs longer, or Cloudflare's own logs cover the need.
 - **Evidence:** TBD (server rotation built and checked, R1 / R5).
 - **One-liner:** server logs delete themselves after 30 days.
+
+### D64 · auth · Email is kept, for verification and password reset, before v1: Status: Planned · Updated: 2026-12-01
+- **Decision:** Harry 2026-12-01: "I wanted to collect for email verification for if a user forgot password. This needs to be done before mvp." Email stays on sign-up; it gets verified and is used to reset a forgotten password. Revisits D9 (built, reverted 2026-10-05 over a client/server version mismatch) and changes F3's "no email verification" (2026-11-24). How it's sent, the flow and the schema are open 🟠s (see handoff 2026-12-01).
+- **Why:** with no reset, a forgotten password means a lost account; and the email has to have a use to be worth collecting (UK GDPR data minimisation, COMPLIANCE.md).
+- **Alternatives rejected:** stop collecting email (no recovery); Google sign-in only (F3, more work, kept for later).
+- **Trade-off / risk:** a new outside service to send mail, a new table, and the D9 failure mode: deploy the server before the desktop.
+- **Revisit if:** Google sign-in (F3) lands and replaces passwords.
+- **Evidence:** TBD (R7).
+- **One-liner:** your email is how you get back in when you forget your password.
