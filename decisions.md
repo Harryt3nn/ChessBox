@@ -610,3 +610,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (F3).
 - **One-liner:** sign in with Google or with a password, your choice.
 - **Dropped 2026-12-01:** Harry: "scrap sign in with google. Lets verify emails instead." Email verification + reset (D64) is the recovery path. Research Pass 4 stays as the reference if it comes back.
+
+### D66 · auth · How email verification and reset work (R7): Status: Planned · Updated: 2026-12-01
+- **Decision:** Harry picked, 2026-12-01: (a) **Resend** sends mail from `harrytennant.dev` (new service + `resend` npm dependency on the server; key in the server `.env` as `RESEND_API_KEY`). (b) **6-digit codes** typed into the app, with these defaults (TUNE): expire in 15 min, dead after 5 wrong tries, stored only as a hash, single use, the server answers the same whether or not an email has an account, a reset bumps the token version (D43) so every device signs out. (c) **Verification is required at sign-up**: an account can't be used until its email is verified. (d) **New `EmailCode` table** (`id`, `userId`, `purpose` verify | reset, `codeHash`, `expiresAt`, `attempts`, `usedAt`, cascade-deleted with the user) plus `User.emailVerifiedAt`.
+- **Why:** recovery for a forgotten password (D64); the whole flow stays inside the desktop app; one mechanism for both purposes; every account is recoverable and nobody can register someone else's address.
+- **Alternatives rejected:** Amazon SES (sandbox approval, more setup); Gmail SMTP (exposes Harry's Gmail, daily caps); links to a web page (a second front end); verification optional (Claude's recommendation, not taken); columns on `User` (one live code per user).
+- **Trade-off / risk:** sign-up depends on Resend being up. Resend Free sends at most 100 emails a day and 3,000 a month (Pass 7), so sign-ups plus resends cap at about 100 a day. Resend sees recipient addresses (PRIVACY.md must name it). Still open, decided at build time: what happens to accounts that already exist unverified, and the resend-code cooldown.
+- **Revisit if:** daily sign-ups approach 100, or Resend's terms change.
+- **Evidence:** TBD (R7 tests).
+- **One-liner:** a 6-digit emailed code verifies your account and resets a forgotten password.

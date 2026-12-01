@@ -56,6 +56,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D63 (Planned): server request logs kept 30 days.
 - D64 (Planned): email kept for verification + password reset, before v1 (revisits D9, changes F3).
 - D65 (Dropped): Google sign-in scrapped; email verification instead (D64).
+- D66 (Planned): R7 = Resend + 6-digit codes (15 min, 5 tries, hashed, single use) + verification required at sign-up + `EmailCode` table.
 - D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
 - D52 (Built): Server yes + token not saved → action counts as done, warning toast.

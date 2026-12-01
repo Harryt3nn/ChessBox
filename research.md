@@ -173,3 +173,19 @@ One `Pass n` per research question (CLAUDE.md §9). Grep by pass number; never r
 
 **DO NOT USE**
 - none
+
+## Pass 7 · 2026-12-01 · Resend for verification and reset email (R7, D66)
+**Recommendation:** Resend Free fits a demo. Add its generated DKIM + SPF records in Cloudflare DNS with proxying **off** (grey cloud), then a DMARC record. Ask for the DPA in the dashboard before launch.
+
+**KEEP** (vendor's own pages, the authority on its own limits)
+- resend.com/pricing: Free is $0, 3,000 emails a month, "limited to 100 emails per day", 3 domains, 30-day data retention.
+- resend.com/docs/add-a-domain: DKIM + SPF via TXT and MX/CNAME records generated per domain; Return-Path defaults to `send.<domain>`; for CNAMEs "make sure not to use proxying features (e.g., Cloudflare's orange cloud)"; verification usually within 15 minutes, up to 72 hours. DMARC is a step after verification.
+- resend.com/legal/acceptable-use (updated 2026-10-13): complaint rate under 0.08%, bounce rate under 4%; no spam, phishing or multiple accounts to dodge quotas. Nothing in it restricts transactional mail.
+- resend.com/docs/send-with-nodejs: `npm install resend`; `resend.emails.send({ from, to, subject, html })` returns `{ data, error }` instead of throwing.
+
+**WEAK**
+- Whether Free needs a credit card: not stated.
+- DPA / processor role: no DPA link on the pages read. The pricing page lists "GDPR compliance" on every plan, which isn't a DPA. Check in the dashboard.
+
+**DO NOT USE**
+- none
