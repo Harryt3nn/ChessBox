@@ -4,9 +4,10 @@
 // appropriate files are in compliance with chess graph formatting
 // returns null if the file is valid
 
-export function validateChessGraphExport(data: any): string | null {
+export function validateChessGraphExport(json: unknown): string | null {
   
-  if (!data || typeof data !== "object") {return "File is not valid JSON.";}
+  if (!json || typeof json !== "object") {return "File is not valid JSON.";}
+  const data = json as Record<string, unknown>;
   if (!("version" in data)) {return "Missing 'version' field.";}
   if (!Array.isArray(data.repertoires)) {return "Missing or invalid 'repertoires' array.";}
   if (typeof data.nodes !== "object" || data.nodes === null) {return "Missing or invalid 'nodes' object.";}
@@ -18,9 +19,9 @@ export function validateChessGraphExport(data: any): string | null {
     }
   }
 
-  for (const rawNode of Object.values(data.nodes)) 
+  for (const rawNode of Object.values(data.nodes as object)) 
     {
-    const node = rawNode as any;
+    const node = rawNode as Record<string, unknown> | null;
 
     if (!node || typeof node !== "object") {return "A node is malformed or not an object.";}
     if (!node.id) {return "A node is missing an 'id' field.";}

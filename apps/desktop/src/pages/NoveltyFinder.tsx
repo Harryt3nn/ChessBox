@@ -5,6 +5,8 @@ import { DEFAULT_POSITION } from 'chess.js';
 import { PageHeader } from '../components/PageHeader';
 import styles from './NoveltyFinder.module.css';
 import shared from './PageShared.module.css';
+import type { inferRouterOutputs } from '@trpc/server';
+import type { AppRouter } from '@chessbox/shared/router';
 import type { Page } from '../types/Page';
 import type { Repertoire } from '../types/Repertoire';
 import type { Finding, GameRecord, NoveltyFile } from '../novelty/results';
@@ -19,7 +21,7 @@ import { formatScore, sideCentipawns, uciToSan, whiteScore, type EngineLine } fr
 
 interface NoveltyFinderProps {
   page: Page;
-  currentUser: any; // or your inferred User type
+  currentUser: inferRouterOutputs<AppRouter>['auth']['me'] | null;
   onOpenInBoard: (repertoire: Repertoire, focus: BoardFocus) => void;
   onOpenInGraph: (repertoire: Repertoire, nodeId: string) => void;
 }

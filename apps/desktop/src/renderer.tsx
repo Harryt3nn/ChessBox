@@ -6,5 +6,7 @@ import './index.css';
 
 // renders the app with index.css (to avoid inline css) and 3rd party utf8 symbols
 
-const root = createRoot(document.getElementById('root')!);
+const container = document.getElementById('root');
+if (!container) throw new Error('index.html has no #root element');
+const root = createRoot(container);
 root.render(<App />);
