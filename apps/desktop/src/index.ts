@@ -1,9 +1,11 @@
 /*apps/desktop/src/index.ts*/
 
-import { app, BrowserWindow, ipcMain, dialog } from "electron";
+import { app, BrowserWindow, ipcMain, dialog, session, type IpcMainInvokeEvent } from "electron";
+import { updateElectronApp, UpdateSourceType } from "update-electron-app";
 import fs from "fs";
 import path from "path";
 import { IMPORT_LIMITS, sanitiseFolders, sanitiseRepertoire } from "./importsAndExports/sanitiseImport";
+import { isAllowedPermission, isAppPage } from "./security/ipcGuard";
 import { importRepertoires } from "./Storage/ImportService";
 import { importChesscom } from "./Storage/ChesscomImporter";
 import { importLichess } from "./Storage/LichessImporter";
@@ -23,6 +25,7 @@ import {
   loadAuthToken,
   clearAuthToken
 } from "./Storage/MainStorage";
+import { handleSquirrelEvent } from "./squirrelStartup";
 
 
 
@@ -33,24 +36,32 @@ import {
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
+// D54: every handler refuses a sender that is not the app page, so a stray frame cannot reach storage or auth
+function handle<A extends unknown[], R>(channel: string, listener: (event: IpcMainInvokeEvent, ...args: A) => R) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!isAppPage(event.senderFrame?.url, MAIN_WINDOW_WEBPACK_ENTRY)) throw new Error("Untrusted IPC sender");
+    return listener(event, ...(args as A));
+  });
+}
+
 
 // all IPC functions — delegate to storage/MainStorage.ts rather than duplicating logic here
 
-ipcMain.handle("storage:loadFolders", () => loadFolders());
+handle("storage:loadFolders", () => loadFolders());
 
 // renderer input is never written to disk as-is
-ipcMain.handle("storage:saveFolders", (_event, folders: unknown) => saveFolders(sanitiseFolders(folders)));
+handle("storage:saveFolders", (_event, folders: unknown) => saveFolders(sanitiseFolders(folders)));
 
-ipcMain.handle("storage:loadRepertoires", () => loadRepertoires());
+handle("storage:loadRepertoires", () => loadRepertoires());
 
-ipcMain.handle("storage:loadNodes", () => loadNodes());
+handle("storage:loadNodes", () => loadNodes());
 
 // renderer input is sanitised node by node inside saveNodePatch
-ipcMain.handle("storage:saveNodes", (_event, patch: unknown, remove: unknown) => saveNodePatch(patch, remove));
+handle("storage:saveNodes", (_event, patch: unknown, remove: unknown) => saveNodePatch(patch, remove));
 
-ipcMain.handle("storage:deleteRepertoire", (_event, id: unknown) => deleteRepertoire(id));
+handle("storage:deleteRepertoire", (_event, id: unknown) => deleteRepertoire(id));
 
-ipcMain.handle("storage:saveRepertoire", (_event, rep: unknown) => {
+handle("storage:saveRepertoire", (_event, rep: unknown) => {
   const clean = sanitiseRepertoire(rep);
   if (!clean) throw new Error("Invalid repertoire");
   return saveRepertoires([clean]);
@@ -59,7 +70,7 @@ ipcMain.handle("storage:saveRepertoire", (_event, rep: unknown) => {
 // the renderer may only read files the user picked in an open dialog this session
 const userPickedFiles = new Set<string>();
 
-ipcMain.handle(
+handle(
   "storage:openFileDialog",
   async (_event: Electron.IpcMainInvokeEvent, options: Electron.OpenDialogOptions) => {
     const result = await dialog.showOpenDialog(options);
@@ -68,7 +79,7 @@ ipcMain.handle(
   }
 );
 
-ipcMain.handle(
+handle(
   "storage:readFile",
   async (_event: Electron.IpcMainInvokeEvent, filePath: string) => {
     if (typeof filePath !== "string" || !userPickedFiles.has(path.resolve(filePath))) {
@@ -84,12 +95,12 @@ ipcMain.handle(
   }
 );
 
-ipcMain.handle(
+handle(
   "storage:importRepertoires",
   (_event, payload: unknown) => importRepertoires(payload)
 );
 
-ipcMain.handle("import-lichess", async (_event, username: string) => {
+handle("import-lichess", async (_event, username: string) => {
   try {
     const result = await alongside("an import", () => importLichess(username));
     return result;
@@ -104,7 +115,7 @@ ipcMain.handle("import-lichess", async (_event, username: string) => {
   }
 });
 
-ipcMain.handle("import-chesscom", async (_event, username: string) => {
+handle("import-chesscom", async (_event, username: string) => {
   try {
     const result = await alongside("an import", () => importChesscom(username));
     return result;
@@ -120,44 +131,44 @@ ipcMain.handle("import-chesscom", async (_event, username: string) => {
 });
 
 // novelty finder: walks imported games against one repertoire; progress is pushed to the window as it goes
-ipcMain.handle("novelty:run", (event, repertoireId: unknown, mode: unknown, accounts: unknown) => {
+handle("novelty:run", (event, repertoireId: unknown, mode: unknown, accounts: unknown) => {
   if (typeof repertoireId !== "string" || (mode !== "latest" && mode !== "all")) throw new Error("Invalid novelty run");
   const picked = Array.isArray(accounts) ? accounts.filter((a): a is string => typeof a === "string") : undefined;
   return alongside("a Novelty run", () => runNovelty(repertoireId, mode, (done, total) => event.sender.send("novelty:progress", done, total), picked));
 });
 
-ipcMain.handle("novelty:accounts", () => listAccounts());
+handle("novelty:accounts", () => listAccounts());
 
-ipcMain.handle("novelty:load", (_event, repertoireId: unknown) => {
+handle("novelty:load", (_event, repertoireId: unknown) => {
   if (typeof repertoireId !== "string") throw new Error("Invalid repertoire id");
   return loadNovelty(repertoireId);
 });
 
-ipcMain.handle("novelty:update", (_event, repertoireId: unknown, key: unknown, update: unknown) => {
+handle("novelty:update", (_event, repertoireId: unknown, key: unknown, update: unknown) => {
   if (typeof repertoireId !== "string" || typeof key !== "string" || !update || typeof update !== "object") throw new Error("Invalid finding update");
   return alongside("saving a verdict", () => updateFinding(repertoireId, key, update as FindingUpdate));
 });
 
 // imported games (D49): main checks every key and account; a delete runs alone (D57)
-ipcMain.handle("games:accounts", () => listGameAccounts());
+handle("games:accounts", () => listGameAccounts());
 
-ipcMain.handle("games:list", (_event, account: unknown) => listAccountGames(account));
+handle("games:list", (_event, account: unknown) => listAccountGames(account));
 
-ipcMain.handle("games:deleteGames", (_event, keys: unknown) => deleteGames(keys));
+handle("games:deleteGames", (_event, keys: unknown) => deleteGames(keys));
 
-ipcMain.handle("games:deleteAccount", (_event, account: unknown) => deleteAccount(account));
+handle("games:deleteAccount", (_event, account: unknown) => deleteAccount(account));
 
 // WeakPoints (D32): main builds the queue and schedules; the renderer only says right or wrong, and the move it played (D30)
-ipcMain.handle("weakpoints:queue", (_event, repertoireId: unknown, mode: unknown, branchId: unknown) => weakpointsQueue(repertoireId, mode, branchId));
+handle("weakpoints:queue", (_event, repertoireId: unknown, mode: unknown, branchId: unknown) => weakpointsQueue(repertoireId, mode, branchId));
 
-ipcMain.handle("weakpoints:grade", (_event, repertoireId: unknown, nodeId: unknown, correct: unknown, played: unknown) =>
+handle("weakpoints:grade", (_event, repertoireId: unknown, nodeId: unknown, correct: unknown, played: unknown) =>
   weakpointsGrade(repertoireId, nodeId, correct, played));
 
-ipcMain.handle("storage:saveAuthToken", (_event, token: string) => saveAuthToken(token));
+handle("storage:saveAuthToken", (_event, token: string) => saveAuthToken(token));
 
-ipcMain.handle("storage:loadAuthToken", () => loadAuthToken());
+handle("storage:loadAuthToken", () => loadAuthToken());
 
-ipcMain.handle("storage:clearAuthToken", () => clearAuthToken());
+handle("storage:clearAuthToken", () => clearAuthToken());
 
 
 // creation of window
@@ -190,7 +201,19 @@ app.on("web-contents-created", (_event, contents) => {
   contents.on("will-attach-webview", event => event.preventDefault());
 });
 
-app.on("ready", createWindow);
+const startedByInstaller = handleSquirrelEvent(() => app.quit());
+
+// checks GitHub Releases through update.electronjs.org (D61); it does nothing in dev builds and on Linux
+if (!startedByInstaller) {
+  updateElectronApp({
+    updateSource: { type: UpdateSourceType.ElectronPublicUpdateService, repo: "Harryt3nn/ChessBox" },
+  });
+  app.on("ready", () => {
+    session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(isAllowedPermission(permission)));
+    session.defaultSession.setPermissionCheckHandler((_contents, permission) => isAllowedPermission(permission));
+    createWindow();
+  });
+}
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();

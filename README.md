@@ -8,7 +8,7 @@ It is a personal project by Harry Tennant, a computer science student at Newcast
 
 **The first version is feature complete.** The home hub, the analysis board with Stockfish, the repertoire builder, the Novelty Finder, WeakPoints and the settings page all work end to end, in an art deco look of black lacquer, card-table green and brass.
 
-The work now is security hardening and a few more features before launch. See [Coming soon](#coming-soon). There is no packaged installer yet, so ChessBox runs from source.
+The work now is security hardening and account deletion before the first public release (v1): a Windows installer and Linux `.deb` / `.rpm` packages on GitHub Releases, with macOS coming soon. See [Coming soon](#coming-soon). Until then, ChessBox runs from source.
 
 ## Why it exists
 
@@ -50,7 +50,7 @@ The graph model comes from [chessgraph.net](https://chessgraph.net), which repre
 ```
 React renderer (sandboxed)  ──IPC──▶  Electron main  ──▶  files in %APPDATA%/ChessBox/ChessBox-data/
         │                                   └──▶  Lichess and Chess.com public APIs (game imports)
-        └──tRPC over Tailscale──▶  Fastify API  ──▶  PostgreSQL (accounts only)
+        └──tRPC over HTTPS (Cloudflare Tunnel)──▶  Fastify API  ──▶  PostgreSQL (accounts only)
 ```
 
 - **Local first.** Repertoires, games, Novelty Finder results and WeakPoints schedules are files on your machine. The server only handles accounts.
@@ -67,7 +67,7 @@ The full picture, including the data formats, is in [ARCHITECTURE.md](documentat
 | Engine | Stockfish (WebAssembly, in a Web Worker) |
 | Training | ts-fsrs |
 | API | Fastify, tRPC, zod, Prisma, PostgreSQL, Argon2id (hash-wasm), JWT |
-| Hosting | Docker Compose on a Raspberry Pi 5, reached over Tailscale |
+| Hosting | Docker Compose on a Raspberry Pi 5, published through a Cloudflare Tunnel (no open ports at home) |
 | Tests | Vitest, for both the desktop app and the API |
 
 The API lives in a separate repository, [ChessBox-Server](https://github.com/Harryt3nn/ChessBox-Server). It is included here as a git submodule at `vendor/chessbox-server`, so the desktop app gets full tRPC type inference from the server's router.
@@ -152,7 +152,7 @@ Copy-Item -Recurse ..\..\node_modules\electron .\node_modules\electron
 - Sessions are JWTs that last 3 days, stored on disk encrypted by the operating system.
 - Login and registration are rate-limited, and browsers can only call the API from an allow-list of origins (CORS).
 - The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file, including refusing ids such as `__proto__` that could tamper with JavaScript objects.
-- The API is meant to be reached only over Tailscale, and the database is never exposed outside its Docker network.
+- The API is published through a Cloudflare Tunnel, so the server opens no inbound ports, and the database is never exposed outside its Docker network. Server request logs are kept for 30 days.
 
 The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCHITECTURE.md#security).
 
@@ -162,13 +162,15 @@ The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCH
 - A penetration-test pass over the API and the desktop app. Every item on the list has been triaged. Of the two holes found, reserved ids in imported files are fixed in the app; the other, pinning the JWT algorithm, waits on the next server deploy.
 - Changing your password signs out your other devices. Built and tested on the server, deploying with the same update.
 - Electron locked down further: only clipboard access allowed, and every IPC call checked to come from the app's own page.
-- A stricter Content Security Policy for packaged builds, and the Stockfish licence text shipped with them.
+- A stricter Content Security Policy for packaged builds.
+- Server request logs deleted after 30 days.
 - Server dependency updates and a move from Node 20 to Node 22.
 
 **Before launch: features**
 - Delete imported games, one at a time or in bulk, with the matching Novelty Finder results cleaned up.
 - Use the strongest Stockfish: a native engine you download and set in Settings, or open a position on Lichess.
 - Delete your account from inside the app.
+- Installers built by GitHub Actions on every release: Windows (with automatic updates) and Linux.
 
 **After launch**
 - Google sign-in.
@@ -180,14 +182,14 @@ The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCH
 ## Credits
 
 - Repertoire graph model and import format: [chessgraph.net](https://chessgraph.net).
-- Engine: [Stockfish](https://stockfishchess.org) (GPL-3.0). Its licence text will ship with packaged releases.
+- Engine: [Stockfish](https://stockfishchess.org) via [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0), bundled unmodified. Its licence text and source links ship with the app.
 - Spaced repetition: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs).
-- Fonts: Limelight, Jost and DM Mono, under the SIL Open Font License 1.1. The licence files are in `apps/desktop/src/assets/licenses/`.
+- Fonts: Limelight, Jost and DM Mono, under the SIL Open Font License 1.1. The licence files are in `apps/desktop/legal/`.
 
 ChessBox is not affiliated with or endorsed by Chess.com or Lichess. It reads public game data through their published APIs.
 
-What ChessBox stores and sends is described in [PRIVACY.md](documentation/PRIVACY.md).
+What ChessBox stores and sends is described in [PRIVACY.md](documentation/PRIVACY.md). Using an account means agreeing to the [Terms of use](documentation/TERMS.md).
 
 ## License
 
-The code is MIT licensed, see [LICENSE](documentation/LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence; see [legal.md](documentation/legal.md).
+The code is MIT licensed, see [LICENSE](documentation/LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence. Every bundled licence ships with the app in its `legal` folder; see [legal.md](documentation/legal.md).
