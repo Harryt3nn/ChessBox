@@ -611,21 +611,30 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **One-liner:** sign in with Google or with a password, your choice.
 - **Dropped 2026-12-01:** Harry: "scrap sign in with google. Lets verify emails instead." Email verification + reset (D64) is the recovery path. Research Pass 4 stays as the reference if it comes back.
 
-### D66 · auth · How email verification and reset work (R7): Status: Planned · Updated: 2026-12-01
+### D66 · auth · How email verification and reset work (R7): Status: Built · Updated: 2026-12-04
 - **Decision:** Harry picked, 2026-12-01: (a) **Resend** sends mail from `harrytennant.dev` (new service + `resend` npm dependency on the server; key in the server `.env` as `RESEND_API_KEY`). (b) **6-digit codes** typed into the app, with these defaults (TUNE): expire in 15 min, dead after 5 wrong tries, stored only as a hash, single use, the server answers the same whether or not an email has an account, a reset bumps the token version (D43) so every device signs out. (c) **Verification is required at sign-up**: an account can't be used until its email is verified. (d) **New `EmailCode` table** (`id`, `userId`, `purpose` verify | reset, `codeHash`, `expiresAt`, `attempts`, `usedAt`, cascade-deleted with the user) plus `User.emailVerifiedAt`.
 - **Why:** recovery for a forgotten password (D64); the whole flow stays inside the desktop app; one mechanism for both purposes; every account is recoverable and nobody can register someone else's address.
 - **Alternatives rejected:** Amazon SES (sandbox approval, more setup); Gmail SMTP (exposes Harry's Gmail, daily caps); links to a web page (a second front end); verification optional (Claude's recommendation, not taken); columns on `User` (one live code per user).
 - **Trade-off / risk:** sign-up depends on Resend being up. Resend Free sends at most 100 emails a day and 3,000 a month (Pass 7), so sign-ups plus resends cap at about 100 a day. Resend sees recipient addresses (PRIVACY.md must name it). Still open, decided at build time: what happens to accounts that already exist unverified, and the resend-code cooldown.
 - **Revisit if:** daily sign-ups approach 100, or Resend's terms change.
-- **Evidence:** TBD (R7 tests).
+- **Evidence:** **2026-12-04:** server `0be836e` live on the Pi (97 server tests); desktop code screens merged `main@8910339` (342 tests). Real email delivery not yet tested.
 - **One-liner:** a 6-digit emailed code verifies your account and resets a forgotten password.
 
-### D67 · auth · R7's two open points: existing accounts and resend limits: Status: Planned · Updated: 2026-12-04
+### D67 · auth · R7's two open points: existing accounts and resend limits: Status: Built · Updated: 2026-12-04
 - **Decision:** Harry 2026-12-04 ("just go for your recommendation"): (a) accounts that exist before R7 count as verified: the migration backfills `emailVerifiedAt = now()`; (b) a new code can be sent 60 s after the last one, at most 5 codes per address per hour (TUNE); over the limit → `TOO_MANY_REQUESTS` "Try again in N seconds."
 - **Why:** (a) only a handful of accounts exist (Harry and people he knows); locking one out over a mistyped old email is worse than a reset code going to a dead address. (b) Resend Free sends ~100 emails a day (Pass 7): one person hammering resend could block every sign-up for the day.
 - **Alternatives rejected:** (a) B: verify at next sign-in (a mistyped email leaves the account stuck until fixed by hand). (b) A: 60 s cooldown only (doesn't protect the daily cap).
 - **Trade-off / risk:** old accounts' emails stay unchecked until their owner uses reset; an extra limiter to test.
 - **Revisit if:** sign-ups grow past a few a day, or abuse of the resend button shows up.
-- **Evidence:** TBD (R7 tests).
+- **Evidence:** **2026-12-04:** backfill migration ran on the Pi with the deploy; limits in `rateLimit.ts` (`codeCooldown` 1/min, `codeHourly` 5/h).
 - **One-liner:** old accounts stay usable, and codes can't be spammed past Resend's daily limit.
+
+### D68 · tooling · ECC plugin installed for agent work: Status: Built · Updated: 2026-12-04
+- **Decision:** Harry installed ECC (`ecc-universal`, "Everything Claude Code", MIT, github.com/affaan-m/ECC) as a Claude Code plugin; `/reload-plugins` reports 428 skills, 79 agents, 28 hooks, 1 MCP server. Scope not recorded.
+- **Why:** optimise the agent setup for post-MVP development (Harry 2026-12-04).
+- **Alternatives rejected:** Claude recommended cherry-picking a few skills into `skills/` (B) or a project-scope install with hooks off (C); Harry chose the install.
+- **Trade-off / risk:** per-session token cost of the skill list; ECC hooks run on tool calls (one, "Fact-Forcing Gate", already gates the first Bash command each session); two workflows overlap (ECC vs `solo-init` / no-slop / debug). CLAUDE.md still wins over skills, not over hooks.
+- **Revisit if:** sessions get expensive or hooks block normal work: trim with `ecc:agent-sort`, or move to project scope.
+- **Evidence:** TBD (compare session cost before / after).
+- **One-liner:** ECC's agents, skills and hooks are now part of the toolkit.
 
