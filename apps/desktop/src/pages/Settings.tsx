@@ -6,9 +6,10 @@ import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@chessbox/shared/router';
 import { trpc, changePassword, forgetToken, sessionEnded } from '../trpc';
 import { accountError, newPasswordError, SESSION_ENDED, SIGN_OUT_NOT_SAVED, TOKEN_NOT_SAVED } from '../account/forms';
+import { ImportedGames } from '../components/ImportedGames';
 import styles from './Settings.module.css';
 
-// one page for the account (T18): who you are, linked chess sites, change username, change password
+// one page for the account (T18): who you are, linked chess sites, change username, change password, imported games (T44)
 
 type Profile = inferRouterOutputs<AppRouter>['auth']['me'];
 type Site = 'lichess' | 'chesscom';
@@ -256,6 +257,11 @@ const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
             <h2 className={styles.heading}>Change password</h2>
             <p className={styles.hint}>Other devices stay signed in until their login expires (up to 3 days).</p>
             <ChangePassword checkSession={checkSession} />
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.heading}>Imported games</h2>
+            <ImportedGames api={window.api} />
           </section>
         </>
       )}
