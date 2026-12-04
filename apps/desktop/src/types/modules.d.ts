@@ -12,6 +12,12 @@ declare module "*?url" {
   export default url;
 }
 
+// "file?raw" imports give the file's text (webpack.renderer.config.ts)
+declare module "*?raw" {
+  const text: string;
+  export default text;
+}
+
 declare module "*.css" {
   const content: { [className: string]: string };
   export default content;

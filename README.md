@@ -190,4 +190,4 @@ What ChessBox stores and sends is described in [PRIVACY.md](documentation/PRIVAC
 
 ## License
 
-The code is MIT licensed, see [LICENSE](documentation/LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence. Every bundled licence ships with the app in its `legal` folder; see [legal.md](documentation/legal.md).
+The code is MIT licensed, see [LICENSE](LICENSE). The icons in `apps/desktop/src/assets/icons/` are Flaticon assets used under a Premium licence and are **not** covered by the MIT licence. Every bundled licence ships with the app in its `legal` folder; see [legal.md](documentation/legal.md).

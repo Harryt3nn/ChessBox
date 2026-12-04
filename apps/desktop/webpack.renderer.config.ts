@@ -8,6 +8,8 @@ import { plugins } from './webpack.plugins';
 const rendererRules = [
   // `import x from 'file?url'` copies the file into the build and gives its URL (used for the Stockfish worker + wasm)
   { resourceQuery: /url/, type: 'asset/resource' },
+  // the privacy notice and terms are bundled as text so the sign-up form can show them offline
+  { resourceQuery: /raw/, type: 'asset/source' },
   ...rules,
   {
     test: /\.css$/,

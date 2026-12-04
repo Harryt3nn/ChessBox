@@ -1,6 +1,6 @@
 # Legal: licences and credits
 
-The ChessBox source code is released under the MIT License (`documentation/LICENSE`).
+The ChessBox source code is released under the MIT License (`LICENSE` at the repository root).
 Everything below keeps its own licence. The app ships all of it in `resources/legal/`
 (source: `apps/desktop/legal/`, copied by `forge.config.ts`). The full compliance check is in
 [COMPLIANCE.md](COMPLIANCE.md); the privacy notice is in [PRIVACY.md](PRIVACY.md); the terms are in [TERMS.md](TERMS.md).

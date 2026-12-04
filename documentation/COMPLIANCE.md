@@ -40,7 +40,7 @@ Status: ✅ done · 🟡 done in the repo, goes live with a release task · ❌ 
 | Font licences (OFL 1.1) ship with the fonts | OFL §2 | ✅ | `legal/*-OFL.txt` |
 | Electron / Chromium licences | their licences | ✅ | Electron Packager ships `LICENSE` + `LICENSES.chromium.html` |
 | Flaticon Premium: no attribution needed, no redistribution as raw icons | Flaticon licence PDFs | 🟡 | Only the 10 icons in use remain, both pack licences kept. They are still readable in the public repo and its git history: see `legal.md` |
-| Repo licence visible | | 🟡 | `documentation/LICENSE` (MIT). GitHub only detects a root `LICENSE`: move it at release |
+| Repo licence visible | | ✅ | `LICENSE` (MIT) at the repository root, where GitHub detects it |
 
 ## Third-party services
 
