@@ -150,13 +150,13 @@ handle("novelty:update", (_event, repertoireId: unknown, key: unknown, update: u
 });
 
 // imported games (D49): main checks every key and account; a delete runs alone (D57)
-ipcMain.handle("games:accounts", () => listGameAccounts());
+handle("games:accounts", () => listGameAccounts());
 
-ipcMain.handle("games:list", (_event, account: unknown) => listAccountGames(account));
+handle("games:list", (_event, account: unknown) => listAccountGames(account));
 
-ipcMain.handle("games:deleteGames", (_event, keys: unknown) => deleteGames(keys));
+handle("games:deleteGames", (_event, keys: unknown) => deleteGames(keys));
 
-ipcMain.handle("games:deleteAccount", (_event, account: unknown) => deleteAccount(account));
+handle("games:deleteAccount", (_event, account: unknown) => deleteAccount(account));
 
 // WeakPoints (D32): main builds the queue and schedules; the renderer only says right or wrong, and the move it played (D30)
 handle("weakpoints:queue", (_event, repertoireId: unknown, mode: unknown, branchId: unknown) => weakpointsQueue(repertoireId, mode, branchId));
