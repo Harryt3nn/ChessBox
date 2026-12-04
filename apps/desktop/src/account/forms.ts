@@ -3,7 +3,7 @@
 import { TRPCClientError } from '@trpc/client';
 import { passwordSchema } from '@chessbox/shared';
 
-export const UNREACHABLE = "Can't reach the ChessBox server. Check Tailscale is connected and try again.";
+export const UNREACHABLE = "Can't reach the ChessBox server. Check your internet connection and try again.";
 // D52, finishes "Signed in, …" / "Password changed, …"
 export const TOKEN_NOT_SAVED = "but this device couldn't save your sign-in, so you'll need to sign in again next time ChessBox opens.";
 // D51
@@ -22,6 +22,6 @@ export function accountError(err: unknown, fallback: string): string {
   if (!(err instanceof TRPCClientError)) return fallback;
   // the server answered: its message is already written for people (the API's error formatter)
   if (err.data?.code) return err.message;
-  // no answer at all: the Pi is off or Tailscale is down
+  // no answer at all: offline, or the server is down
   return UNREACHABLE;
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { adoptToken, changePassword, forgetToken, restoreAuthToken, sessionEnded, setAuthToken, trpc } from './trpc';
+import { adoptToken, changePassword, deleteAccount, forgetToken, restoreAuthToken, sessionEnded, setAuthToken, trpc } from './trpc';
 
 const user = { id: 'u1', username: 'harry', email: 'h@example.com', lichessName: null, chesscomName: null };
 
@@ -126,6 +126,47 @@ describe('changePassword (D43)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => changed()));
     expect(await changePassword(input)).toEqual({ saved: true });
     expect(storage.clearAuthToken).not.toHaveBeenCalled();
+  });
+});
+
+describe('deleteAccount (D62)', () => {
+  const deleted = () => new Response(JSON.stringify([{ result: { data: { ok: true } } }]), { status: 200 });
+  const refused = (code: string, httpStatus: number, message: string) => new Response(
+    JSON.stringify([{ error: { message, code: -32001, data: { code, httpStatus, path: 'user.deleteAccount' } } }]),
+    { status: httpStatus },
+  );
+
+  it('sends the password, then forgets the token in memory and on disk', async () => {
+    setAuthToken('my-token');
+    const fetchMock = vi.fn(async () => deleted());
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await deleteAccount('correct-horse')).toEqual({ saved: true });
+    expect(JSON.stringify(fetchMock.mock.calls[0])).toContain('correct-horse');
+    expect(storage.clearAuthToken).toHaveBeenCalledOnce();
+
+    fetchMock.mockImplementation(async () => ok());
+    await trpc.auth.me.query();
+    expect(sentToken(fetchMock, 1)).toBeNull();
+  });
+
+  it('keeps the session when the password is wrong', async () => {
+    setAuthToken('my-token');
+    vi.stubGlobal('fetch', vi.fn(async () => refused('UNAUTHORIZED', 401, 'Current password is incorrect')));
+    await expect(deleteAccount('wrong')).rejects.toMatchObject({ message: 'Current password is incorrect' });
+    expect(storage.clearAuthToken).not.toHaveBeenCalled();
+  });
+
+  it('passes the rate limit message through and keeps the session', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => refused('TOO_MANY_REQUESTS', 429, 'Too many attempts. Try again in 60 seconds.')));
+    await expect(deleteAccount('guess')).rejects.toMatchObject({ message: 'Too many attempts. Try again in 60 seconds.' });
+    expect(storage.clearAuthToken).not.toHaveBeenCalled();
+  });
+
+  it('still signs out when the token file cannot be removed', async () => {
+    setAuthToken('my-token');
+    storage.clearAuthToken.mockRejectedValue(new Error('EPERM'));
+    vi.stubGlobal('fetch', vi.fn(async () => deleted()));
+    expect(await deleteAccount('correct-horse')).toEqual({ saved: false });
   });
 });
 

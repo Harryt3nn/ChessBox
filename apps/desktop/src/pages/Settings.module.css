@@ -208,3 +208,9 @@
   line-height: 1.5;
   user-select: text;
 }
+
+.danger {
+  border-color: var(--color-danger-text);
+  color: var(--color-danger-text);
+}
+

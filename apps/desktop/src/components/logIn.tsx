@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import privacyText from "../../../../documentation/PRIVACY.md?raw";
 import termsText from "../../../../documentation/TERMS.md?raw";
-import { usernameSchema, passwordSchema, emailSchema } from "@chessbox/shared";
+import { usernameSchema, passwordSchema, emailSchema, loginInputSchema } from "@chessbox/shared";
 import toast from "react-hot-toast";
 import { trpc, adoptToken } from '../trpc'
 import { TOKEN_NOT_SAVED } from "../account/forms";
@@ -37,8 +37,11 @@ export function LogIn({ onSuccess }: { onSuccess: (user: User) => void }) {
   const [submitting, setSubmitting] = useState(false);
 
   function validate() {
-    const usernameResult = usernameSchema.safeParse(username);
-    const passwordResult = passwordSchema.safeParse(password);
+    // signing in only checks the shape, like the server: holding it to the sign-up rules would lock out
+    // accounts made before those rules were tightened
+    const login = loginInputSchema.shape;
+    const usernameResult = (mode === "login" ? login.username : usernameSchema).safeParse(username);
+    const passwordResult = (mode === "login" ? login.password : passwordSchema).safeParse(password);
     const newErrors: typeof errors = {};
 
     if (!usernameResult.success) {

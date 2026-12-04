@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import toast from 'react-hot-toast';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@chessbox/shared/router';
-import { trpc, changePassword, forgetToken, sessionEnded } from '../trpc';
+import { trpc, changePassword, deleteAccount, forgetToken, sessionEnded } from '../trpc';
 import { accountError, newPasswordError, SESSION_ENDED, SIGN_OUT_NOT_SAVED, TOKEN_NOT_SAVED } from '../account/forms';
 import { ImportedGames } from '../components/ImportedGames';
 import styles from './Settings.module.css';
 
-// one page for the account (T18): who you are, linked chess sites, change username, change password, imported games (T44)
+// one page for the account (T18): who you are, linked chess sites, change username, change password, imported games (T44),
+// delete account (D62)
 
 type Profile = inferRouterOutputs<AppRouter>['auth']['me'];
 type Site = 'lichess' | 'chesscom';
@@ -172,6 +173,51 @@ function ChangePassword({ checkSession }: { checkSession: CheckSession }) {
   );
 }
 
+// D62: the server deletes the account after re-checking the password; local files stay (PRIVACY.md).
+// The first click only arms the button, so one stray click can't delete anything
+function DeleteAccount({ checkSession, onDeleted }: { checkSession: CheckSession; onDeleted: () => void }) {
+  const [password, setPassword] = useState('');
+  const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<Note>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!armed) return setArmed(true);
+
+    setBusy(true);
+    try {
+      const { saved } = await deleteAccount(password);
+      toast.success('Your account has been deleted.');
+      if (!saved) toast.error(SIGN_OUT_NOT_SAVED, { duration: 8000 });
+      onDeleted();
+    } catch (err) {
+      setArmed(false);
+      setBusy(false);
+      if (await checkSession(err)) return;
+      setNote({ kind: 'error', text: accountError(err, "Couldn't delete your account.") });
+    }
+  }
+
+  return (
+    <form className={styles.form} onSubmit={submit}>
+      <label className={styles.field}>
+        <span className={styles.label}>Password</span>
+        <input className={styles.input} type="password" value={password} autoComplete="current-password" required
+          onChange={e => { setPassword(e.target.value); setArmed(false); }} />
+      </label>
+      {armed && <p className={styles.error} role="alert">This deletes your account for good. Press the button again to confirm.</p>}
+      <div className={styles.row}>
+        <button className={`${styles.btn} ${styles.danger}`} disabled={busy || !password}>
+          {busy ? 'Deleting…' : armed ? 'Yes, delete my account' : 'Delete account'}
+        </button>
+        {armed && <button type="button" className={styles.btn} onClick={() => setArmed(false)}>Cancel</button>}
+      </div>
+      <NoteLine note={note} />
+    </form>
+  );
+}
+
 const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -255,13 +301,22 @@ const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
 
           <section className={styles.section}>
             <h2 className={styles.heading}>Change password</h2>
-            <p className={styles.hint}>Other devices stay signed in until their login expires (up to 3 days).</p>
+            <p className={styles.hint}>Your other devices are signed out when you change it.</p>
             <ChangePassword checkSession={checkSession} />
           </section>
 
           <section className={styles.section}>
             <h2 className={styles.heading}>Imported games</h2>
             <ImportedGames api={window.api} />
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.heading}>Delete account</h2>
+            <p className={styles.hint}>
+              Deletes your username, email, password and linked chess accounts from the ChessBox server, and signs out
+              every device. Your repertoires and imported games stay on this computer.
+            </p>
+            <DeleteAccount checkSession={checkSession} onDeleted={onLogout} />
           </section>
         </>
       )}
