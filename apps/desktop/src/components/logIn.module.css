@@ -178,3 +178,10 @@
   user-select: text;
 }
 
+.notice {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  user-select: text;
+}
+
