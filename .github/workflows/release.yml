@@ -1,0 +1,89 @@
+# Builds the installers on clean runners when a v* tag is pushed, then publishes them as a GitHub Release (D61).
+# update.electronjs.org reads the Windows RELEASES + .nupkg files from that release to auto-update installed apps.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # the public API address baked into this build (repo Settings > Variables); see webpack.plugins.ts
+      CHESSBOX_API_URL: ${{ vars.CHESSBOX_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # without it the build silently falls back to the Tailscale address nobody else can reach
+      - name: Check the API address is set
+        run: test -n "$CHESSBOX_API_URL" || { echo "Set the CHESSBOX_API_URL repository variable"; exit 1; }
+
+      # auto-update compares versions, so a tag that doesn't match package.json would never be offered
+      - name: Check the tag matches the app version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./apps/desktop/package.json').version")"
+
+      - name: Install rpmbuild
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      # the desktop compiles @chessbox/shared and type-checks against the API's router, so both need their packages
+      - run: npm ci
+        working-directory: vendor/chessbox-server
+      - run: npm ci
+        working-directory: apps/desktop
+
+      - run: npm test
+        working-directory: apps/desktop
+
+      - run: npx electron-forge make
+        working-directory: apps/desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            apps/desktop/out/make/squirrel.windows/x64/*Setup.exe
+            apps/desktop/out/make/squirrel.windows/x64/*.nupkg
+            apps/desktop/out/make/squirrel.windows/x64/RELEASES
+            apps/desktop/out/make/deb/x64/*.deb
+            apps/desktop/out/make/rpm/x64/*.rpm
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      # GPL-3.0 §6(d): the Stockfish.js source sits next to the binaries it was built into
+      - name: Attach the Stockfish.js source
+        run: |
+          version=$(node -p "require('./apps/desktop/package-lock.json').packages['node_modules/stockfish'].version")
+          curl -fsSL -o "dist/stockfish.js-${version}-source.tar.gz" \
+            "https://github.com/nmrugg/stockfish.js/archive/refs/tags/v${version}.tar.gz"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "ChessBox $GITHUB_REF_NAME" --generate-notes

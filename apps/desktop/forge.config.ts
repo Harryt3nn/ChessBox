@@ -1,5 +1,6 @@
 /*apps/desktop/forge.config.ts*/
 
+import { execSync } from 'node:child_process';
 import type { ForgeConfig } from '@electron-forge/shared-types';
 import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { MakerZIP } from '@electron-forge/maker-zip';
@@ -15,6 +16,14 @@ import { rendererConfig } from './webpack.renderer.config';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    // GPL-3.0 (Stockfish), OFL (fonts) and the MIT / BSD notices must travel with every copy;
+    // lands in resources/legal next to the app
+    extraResource: ['./legal'],
+  },
+  hooks: {
+    prePackage: async () => {
+      execSync('node scripts/third-party-licenses.mjs', { cwd: __dirname, stdio: 'inherit' });
+    },
   },
   rebuildConfig: {},
   makers: [

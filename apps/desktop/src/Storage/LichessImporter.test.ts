@@ -11,6 +11,7 @@ const dataDir = await vi.hoisted(async () => {
 vi.mock('electron', () => ({ app: { getPath: () => dataDir }, safeStorage: {} }));
 
 import { importLichess } from './LichessImporter';
+import { USER_AGENT } from './userAgent';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -19,6 +20,15 @@ afterEach(() => {
 afterAll(() => fs.rmSync(dataDir, { recursive: true, force: true }));
 
 describe('importLichess', () => {
+  // Lichess API reference: requests without a User-Agent "may be rejected or rate limited"
+  it('names ChessBox in the User-Agent of every request', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 200 })));
+    await importLichess('harry');
+    const calls = vi.mocked(fetch).mock.calls;
+    expect(calls).toHaveLength(2);
+    for (const [, init] of calls) expect(init?.headers).toMatchObject({ 'User-Agent': USER_AGENT });
+  });
+
   // T31 (b) / D48: Lichess sends one game and then nothing, without closing the stream.
   // One hour is only a ceiling for the test; the idle limit itself is checked below
   it('gives up on a stream that stops sending', async () => {
