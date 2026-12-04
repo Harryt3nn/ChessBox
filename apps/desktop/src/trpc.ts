@@ -67,6 +67,13 @@ export async function changePassword(input: ChangePasswordInput): Promise<{ save
   return result;
 }
 
+// D62: once the server has deleted the account this device signs out whatever happens; `saved: false`
+// means the token file stayed, which only costs a refused (NOT_FOUND) sign-in at the next start
+export async function deleteAccount(password: string): Promise<{ saved: boolean }> {
+  await trpc.user.deleteAccount.mutate({ password });
+  return { saved: await forgetToken() };
+}
+
 // D51: the server answers UNAUTHORIZED for a dead login and for a wrong current password alike,
 // so auth.me decides. Only a refused check signs out; an unreachable server keeps the session
 export async function sessionEnded(err: unknown): Promise<boolean> {
