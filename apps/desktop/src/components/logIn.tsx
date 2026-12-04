@@ -1,11 +1,14 @@
 /*apps/desktop/src/components/logIn.tsx*/
 
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import privacyText from "../../../../documentation/PRIVACY.md?raw";
+import termsText from "../../../../documentation/TERMS.md?raw";
 import { usernameSchema, passwordSchema, emailSchema } from "@chessbox/shared";
 import toast from "react-hot-toast";
 import { trpc, adoptToken } from '../trpc'
 import { TOKEN_NOT_SAVED } from "../account/forms";
+import { readableMarkdown } from "../account/legal";
 import styles from "./logIn.module.css";
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@chessbox/shared/router';
@@ -17,6 +20,7 @@ type Mode = "login" | "register";
 
 export function LogIn({ onSuccess }: { onSuccess: (user: User) => void }) {
   const [mode, setMode] = useState<Mode>("login");
+  const [legal, setLegal] = useState<string | null>(null);
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -149,6 +153,15 @@ export function LogIn({ onSuccess }: { onSuccess: (user: User) => void }) {
 
           {submitError && <p className={styles.error}>{submitError}</p>}
 
+          {mode === "register" && (
+            <p className={styles.legal}>
+              By signing up you agree to the{" "}
+              <button type="button" className={styles.legalLink} onClick={() => setLegal(termsText)}>Terms of use</button>
+              {" "}and confirm you have read the{" "}
+              <button type="button" className={styles.legalLink} onClick={() => setLegal(privacyText)}>Privacy notice</button>.
+            </p>
+          )}
+
           <button type="submit" disabled={submitting}>
             {submitting
               ? mode === "login" ? "Signing in..." : "Creating account..."
@@ -162,6 +175,18 @@ export function LogIn({ onSuccess }: { onSuccess: (user: User) => void }) {
             : "Already have an account? Log in"}
         </button>
       </div>
+      {legal && <LegalText text={legal} onClose={() => setLegal(null)} />}
     </div>
+  );
+}
+
+function LegalText({ text, onClose }: { text: string; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => ref.current?.showModal(), []);
+  return (
+    <dialog ref={ref} className={styles.legalDialog} onCancel={onClose} aria-label="Legal text">
+      <pre className={styles.legalText}>{readableMarkdown(text)}</pre>
+      <button type="button" className={styles.modeToggle} onClick={onClose} autoFocus>Close</button>
+    </dialog>
   );
 }
