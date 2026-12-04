@@ -72,7 +72,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D13: A saved session is cleared only when the server answers `UNAUTHORIZED` or `NOT_FOUND` (deleted account); unreachable / erroring server → stay signed in, toast, local features keep working.
 
 **Pending / Unconfirmed** (*not decided*; each with the condition that decides it):
-- Deadline: MVP deadline is soon, no fixed date (Harry 2026-11-29: "assume MVP deadline is soon and just get as much done as possible"). *Set a date if one appears.*
+- ~~Deadline~~ Resolved 2026-12-04: v1 deadline is **today, 2026-12-04** (Harry: "assume the deadline for all is today"). Registry filled.
 - Storage after MVP: Harry 2026-12-01 wants "full db storage with no filesystem storage" post-MVP (reverses D3). *Decide the schema and migration when MVP ships.*
 - Backups: Harry 2026-12-01 "we could backup the files locally". *Not decided: which files (logs, database), where, how often, how long. Decide at R5 deploy.*
 
