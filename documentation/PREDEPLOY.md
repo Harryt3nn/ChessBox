@@ -6,18 +6,16 @@ Pick up here. Tick things off as they land. Details live in `tasks.md` (R1–R7)
 ## Where things stand
 
 - **MVP features:** all done (M1–M7).
-- **Desktop branches waiting to merge** (all tests green, 254 passing on the latest):
-  - `api-url-and-batch-cap` · API address set per build (`CHESSBOX_API_URL`), batches capped at 10 (D59)
-  - `release-legal-prep` · licences ship in `resources/legal/`, unused icons removed, Lichess/Chess.com User-Agent, PRIVACY / TERMS / COMPLIANCE / legal.md rewritten
-  - `electron-permissions` (T48) · needs your Copy FEN / PGN click
-  - `delete-games` + `settings-imported-games` (T44) · needs a re-review
+- **Desktop:** everything is merged to `main` (4 Dec): release pipeline, API address per build, legal files, Electron permissions (T48), delete imported games (T44), Terms / Privacy links on sign-up, root `LICENSE`, lint clean. 338 tests passing.
 - **Server:** blocked on your merge conflict. `origin/main` is still `0ab5ac2`, and the Pi is still on `1717269` (old: the JWT fix isn't live).
 
 ## Your to-dos
 
 - [ ] Fix the server merge conflict and **push** ChessBox-Server.
-- [ ] `npm start` in `apps/desktop`, sign in, and check it still works → I merge the two desktop branches.
-- [ ] Click Copy FEN / PGN on the `electron-permissions` build (T48).
+- [x] ~~`npm start` check~~ (4 Dec: Claude checked the packaged build starts and runs Stockfish under the new CSP)
+- [x] ~~Copy FEN / PGN click~~ (4 Dec: clipboard write checked in the packaged build)
+- [ ] Try Settings → Imported games (delete one game) once, and push `main` (`git push origin main`).
+- [ ] Set the repo variable `CHESSBOX_API_URL` (GitHub → Settings → Secrets and variables → Actions → Variables) to the tunnel's `https://<domain>/trpc`.
 - [ ] **Cloudflare Email Routing:** check `contact@harrytennant.dev` forwards to your Gmail (send a test).
 - [ ] **Resend:** create an account, add `harrytennant.dev`, put its DKIM / SPF records in Cloudflare DNS with the **grey cloud** (DNS only), then add DMARC. Find Resend's DPA in the dashboard.
 - [ ] Put `RESEND_API_KEY` in the server `.env` yourself (Claude never reads `.env`).
@@ -27,12 +25,12 @@ Pick up here. Tick things off as they land. Details live in `tasks.md` (R1–R7)
 
 ## Claude's to-dos, in order (once the server is pushed)
 
-1. **R1 · Server hardening** (`FRONTEND_CHANGES.md`): check it's on server `main`. If not, write a handover doc for another agent. Includes: batch cap 10, `/health`, lowercase emails, connect-username rule, 5 s provider timeout, prod error masking, **User-Agent on the server's Lichess / Chess.com check** (`connection.ts`), 30-day log retention (D63).
+1. **R1 · Server hardening** (`FRONTEND_CHANGES.md`): checked 4 Dec, about half is on server `main`; the gaps and R2 / R7 are written up in `agents/server-handover.md` (context branch). Includes: batch cap 10, `/health`, lowercase emails, connect-username rule, 5 s provider timeout, prod error masking, **User-Agent on the server's Lichess / Chess.com check** (`connection.ts`), 30-day log retention (D63).
 2. **R2 · Delete account** (D62): password-confirmed button in Settings; server deletes the user row; other devices drop on `NOT_FOUND`.
 3. **R7 · Email verification + forgot password** (D64, D66): Resend, 6-digit codes (15 min, 5 tries, hashed, single use), required at sign-up, `EmailCode` table. Two questions for you at build time: what happens to existing unverified accounts (yours too), and the cooldown before a code can be resent.
-4. **R4 · Legal leftovers:** Privacy · Terms links on the sign-up form; add Resend to `PRIVACY.md`; root `LICENSE` for GitHub.
+4. **R4 · Legal leftovers:** add Resend to `PRIVACY.md` (with R7). Sign-up links and root `LICENSE` done 4 Dec.
 5. **R5 · Deploy:** server to the Pi **first** (D9 lesson), Cloudflare Tunnel up (D60), `CORS_ORIGINS=null,http://localhost:3000`, bump the submodule pointer.
-6. **R6 · Release pipeline** (D61): GitHub Actions on a `v*` tag builds Windows (auto-update via update.electronjs.org) + Linux .deb / .rpm, sets `CHESSBOX_API_URL`, attaches the Stockfish.js source (GPL §6(d)), packaged CSP.
+6. **R6 · Release pipeline** (D61, **built 4 Dec**, `.github/workflows/release.yml`; needs the repo variable above): GitHub Actions on a `v*` tag builds Windows (auto-update via update.electronjs.org) + Linux .deb / .rpm, sets `CHESSBOX_API_URL`, attaches the Stockfish.js source (GPL §6(d)), packaged CSP.
 7. **Tag `v1.0.0`**, install on a clean Windows machine, sign up, verify email, reset password, delete the account. Then link the release from harrytennant.dev.
 
 ## Decisions made today (2026-12-01)
