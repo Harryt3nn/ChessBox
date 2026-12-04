@@ -30,5 +30,8 @@ Run `npm test` in `apps/api` before and after each item; add tests for every cha
 - **Open, ask Harry before building:** (a) what happens to existing unverified accounts (his included); (b) the cooldown before a code can be resent.
 - Afterwards: add Resend to `documentation/PRIVACY.md` (who sees recipient addresses).
 
+## Status 2026-12-04
+R1 + R2 server side done: `main@35ad065`, deployed to the Pi, smoke-tested against the real database by the backend agent. **Rebuild on the Pi:** `cd ~/chessbox-server && git pull && docker compose --env-file ./apps/api/.env up -d --build`.
+
 ## Then R5
 Deploy to the Pi, Cloudflare Tunnel, `CORS_ORIGINS=null,http://localhost:3000`, bump the desktop's submodule pointer, set the repo variable `CHESSBOX_API_URL` (GitHub → Settings → Variables) to the tunnel's `https://<domain>/trpc` before tagging `v1.0.0`.

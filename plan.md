@@ -52,7 +52,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D59 (Verified): API address set per build via `CHESSBOX_API_URL` (default: Pi over Tailscale); batches capped at 10 calls.
 - D60 (Planned): API public via Cloudflare Tunnel, no open ports at home (reverses D6 for the API); CORS allows `null` + localhost:3000.
 - D61 (Built): GitHub Actions builds Windows (auto-update) + Linux (.deb/.rpm) installers on a `v*` tag; macOS "coming soon".
-- D62 (Planned): Delete account in Settings, password-confirmed, server row only, other devices drop on `NOT_FOUND`.
+- D62 (Verified): Delete account in Settings, password-confirmed, server row only, other devices drop on `NOT_FOUND`.
 - D63 (Planned): server request logs kept 30 days.
 - D64 (Planned): email kept for verification + password reset, before v1 (revisits D9, changes F3).
 - D65 (Dropped): Google sign-in scrapped; email verification instead (D64).

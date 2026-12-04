@@ -574,13 +574,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (first tagged release). **2026-12-04:** `.github/workflows/release.yml`, Squirrel startup handled by hand (no electron-squirrel-startup), `update-electron-app` 3.3.0, packaged CSP without `unsafe-eval` (Stockfish WASM runs under it in the packaged build), merged `main@56b1073`. Not run yet: needs the `CHESSBOX_API_URL` repo variable and a `v*` tag.
 - **One-liner:** push a tag, CI builds and publishes Windows + Linux installers.
 
-### D62 · data · Delete your account (T40, option A): Status: Planned · Updated: 2026-12-01
+### D62 · data · Delete your account (T40, option A): Status: Verified · Updated: 2026-12-04
 - **Decision:** Harry picked A: Settings has a danger-zone "Delete account" that asks for your password; the server deletes the `User` row (username, email, hash, linked site names, token version); this device forgets its token; other devices sign out on their next request (D13 already treats `NOT_FOUND` as signed out). Local files stay.
 - **Why:** UK GDPR Art. 17 once the app is public (research Pass 6); password re-entry matches the change-password re-auth rule; after the MVP all storage moves to the database (Pending), so a local wipe would be short-lived work.
 - **Alternatives rejected:** B: also wipe local data (big irreversible delete in main, and T44 already deletes games per account); C: confirm by typing the username (anyone at an unlocked PC could do it).
 - **Trade-off / risk:** someone may expect local data to go too; PRIVACY.md says it stays and how to remove it. Request logs keep the IP for up to 30 days (D63).
 - **Revisit if:** storage moves to the database (then delete covers everything).
-- **Evidence:** TBD (server + desktop tests, R2).
+- **Evidence:** 2026-12-04: server `35ad065` on the Pi, backend agent smoke test on the real DB (wrong password refused, right one `{ok:true}`, second session then NOT_FOUND); desktop 4 `deleteAccount` tests, merged `main@c871981`.
 - **One-liner:** one password-confirmed button deletes everything the server knows about you.
 
 ### D63 · data · Server request logs kept 30 days: Status: Planned · Updated: 2026-12-01
