@@ -13,6 +13,13 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-04 · v1 push (deadline today): every desktop branch merged
+- **Done:** `main@43afadc` (not pushed): release pipeline (workflow, Squirrel startup, auto-update, packaged CSP), api-url, release-legal-prep, T48, T44 (+ Settings wiring), sign-up Terms/Privacy links, root LICENSE, T51. 338 tests, lint 0/0. Deadline filled (2026-12-04).
+- **In progress:** nothing uncommitted. Server untouched: `origin/main` still 0ab5ac2.
+- **Next step:** Harry pushes the server → follow `agents/server-handover.md` (R1 gaps, R2, R7 with its 2 open questions) → R5 deploy → set repo variable `CHESSBOX_API_URL` → `git push origin main` → tag `v1.0.0`.
+- **Gotchas:** packaged-app checks were done over `--remote-debugging-port=9333`; kill every ChessBox.exe first or the port goes to a stale one. Packaged runs share Harry's real app data and session: never sign out in tests. "Can not find Squirrel" in a non-installed build is expected. Old worktrees in `ChessBox-wt/` (delete-games, electron-permissions, settings-imported-games, repertoire-tree-memory) can go once Harry OKs it (junction rule, TEAM.md 1).
+- **Commands to run:** `./ctx.sh sync` · `cd apps/desktop && npm test` · `git -C vendor/chessbox-server fetch && git -C vendor/chessbox-server log --oneline -1 origin/main`
+
 ## 2026-12-01 · v1 release prep (single agent)
 - **Done:** D59–D66 logged. `api-url-and-batch-cap@3654b3b` (API URL per build, batch cap 10). `release-legal-prep` (licences in `resources/legal/`, 91 unused icons removed, User-Agent on importers, PRIVACY / TERMS / COMPLIANCE / legal.md, `documentation/PREDEPLOY.md`). Research Passes 6–7. Google sign-in dropped (D65).
 - **In progress:** nothing uncommitted. Both branches wait on Harry's `npm start` before merging to `main`.

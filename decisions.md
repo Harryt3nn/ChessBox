@@ -455,13 +455,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** merged `main@8e30cfe` (A4, T45): `LichessImporter.test.ts` green incl. connect timeout, idle timeout with count, stall before the first game, blitz ok / rapid failed. Not yet tried on a real import by Harry.
 - **One-liner:** A stalled Lichess import stops within a minute and tells you how many games it got.
 
-### D49 · data · Deleting imported games: per game, selected, or a whole account: Status: Planned · Updated: 2026-11-26 15:40
+### D49 · data · Deleting imported games: per game, selected, or a whole account: Status: Built · Updated: 2026-12-04
 - **Decision:** Harry (T44, 2026-11-26, took every recommendation). (a) Separate IPC channels: `games:deleteGames(keys[])` (each key `^(lichess|chesscom):[A-Za-z0-9_-]{1,64}$`, max 10,000 per call (TUNE), any bad key → throws "Invalid game" and nothing is touched, returns `{deleted, notFound}`), `games:deleteAccount(account)` (`^(lichess|chesscom)/[A-Za-z0-9_-]{1,50}$`, path checked inside `games/`, returns `{deleted}`), read-only `games:accounts()` and `games:list(account)`. Both deletes refuse while a Novelty run or an import is running. (a2) A per-game delete removes every copy of that game key; an account delete removes only that folder. (b) Novelty results are scrubbed first (keys removed, account dropped from `accounts`, findings rebuilt with `buildResults`, verdicts and dismissals kept where other games still produce them), then files are deleted. (c) WeakPoints cards are kept. (d) An "Imported games" section in Settings: account rows with counts and "Delete all…", a game list 50 per page (TUNE) with checkboxes, per-game Delete and "Delete selected (n)"; confirmations name exactly what goes, Cancel has default focus. A Delete in the Novelty Finder's game lists is a small follow-up.
 - **Why:** each call means one thing, so input can't escalate a small delete into a big one; deleted means deleted, including derived data; scrub-then-delete means a crash leaves only a re-runnable gap.
 - **Alternatives rejected:** one combined channel; per-game only; delete only this account's copy; leave novelty results until the next run; wipe all novelty files; drop WeakPoints cards.
 - **Trade-off / risk:** 4 channels; `games:list` reads PGN headers (4,396 files: TBD, measure while building).
 - **Revisit if:** the list is slow on large accounts.
-- **Evidence:** `games:list` on copies of chesscom/Harry_Tennant (A4, 2026-11-29, 15 runs): 8,332 files p50 893 ms, p95 1,123 ms, 1.15 MB JSON; 4,396 files p50 445 ms. Not slow enough to trigger the revisit; Settings shows a loading state.
+- **Evidence:** `games:list` on copies of chesscom/Harry_Tennant (A4, 2026-11-29, 15 runs): 8,332 files p50 893 ms, p95 1,123 ms, 1.15 MB JSON; 4,396 files p50 445 ms. Not slow enough to trigger the revisit; Settings shows a loading state. **2026-12-04:** T44 merged `main@64724a7` (Settings section, games handlers behind the D54 sender check), 337 desktop tests. Not yet clicked through by Harry.
 - **One-liner:** Delete one game, a selection, or a whole account, and the Novelty Finder forgets them too.
 
 ### D50 · engine · Strongest Stockfish = your own native download, plus "Open on Lichess": Status: Planned · Updated: 2026-11-26 15:40
@@ -500,13 +500,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (A4's failing tests in `reserved-ids-test` turn green).
 - **One-liner:** Ids that would break JavaScript objects are refused on import.
 
-### D54 · security · Electron permissions allow-list + IPC sender check: Status: Planned · Updated: 2026-11-26 15:40
+### D54 · security · Electron permissions allow-list + IPC sender check: Status: Verified · Updated: 2026-12-04
 - **Decision:** Harry (2026-11-26): `setPermissionRequestHandler` + `setPermissionCheckHandler` allow only clipboard write (Copy FEN / PGN; exact permission name confirmed on the branch) and deny everything else; every IPC handler checks that the sender frame's URL is the app's own page.
 - **Why:** Electron approves every permission by default; least privilege stops an injected script becoming camera / mic / location access. Electron's security guide recommends both.
 - **Alternatives rejected:** allow-list without the sender check; deny everything (breaks copy); leave it.
 - **Trade-off / risk:** a future feature that needs a permission must add it to the list.
 - **Revisit if:** a feature needs a new permission.
-- **Evidence:** A4's Electron audit 2026-11-26 (sandbox, contextIsolation, navigation guards and fuses already pass).
+- **Evidence:** A4's Electron audit 2026-11-26 (sandbox, contextIsolation, navigation guards and fuses already pass). **2026-12-04:** merged `main@2d291f3`; in the packaged Windows build, clipboard write works (text reached the system clipboard), notifications and microphone are denied, IPC from the app page works (checked over DevTools by Claude).
 - **One-liner:** The app gets only the browser permissions it uses.
 
 ### D55 · process · Lane numbers become A2 UI, A3 Security, A4 Features: Status: Built · Updated: 2026-11-29
@@ -547,13 +547,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **One-liner:** Speed comes from a real native Stockfish, not threads in the browser.
 
 
-### D59 · config · The API address is fixed per build: Status: Built · Updated: 2026-12-01
+### D59 · config · The API address is fixed per build: Status: Verified · Updated: 2026-12-04
 - **Decision:** `CHESSBOX_API_URL` at package time sets the tRPC URL (webpack DefinePlugin); without it the build points at the Pi over Tailscale, as before. The client caps batches at 10 calls (`maxItems`) to match the hardening doc (`FRONTEND_CHANGES.md`). Harry: "assume there could be other users"; Claude's recommendation (build-time over a runtime config file) taken.
 - **Why:** Downloaded demo builds need the public address baked in; nobody should have to edit a config file. Least code, no new config surface for main to sanitise.
 - **Alternatives rejected:** runtime JSON in `%APPDATA%/ChessBox` (a new input to sanitise, no user needs it); keep hard-coding (no way to ship a public build).
 - **Trade-off / risk:** changing the address means a new release. Fallback: add a runtime override later if self-hosting matters.
 - **Revisit if:** users need to point the app at their own server.
-- **Evidence:** desktop tests green, tsc clean, lint 0 errors (branch `api-url-and-batch-cap@3654b3b`, 2026-12-01).
+- **Evidence:** desktop tests green, tsc clean, lint 0 errors (branch `api-url-and-batch-cap@3654b3b`, 2026-12-01). **2026-12-04:** merged `main@56b1073`; a package built with `CHESSBOX_API_URL=https://api.example.test/trpc` bakes that address into the bundle and its CSP.
 - **One-liner:** each release knows its server address; the client never sends more than 10 calls per batch.
 
 ### D60 · trust and access · The API goes public through a Cloudflare Tunnel: Status: Planned · Updated: 2026-12-01
@@ -565,13 +565,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (measure after setup: health check from outside Tailscale).
 - **One-liner:** the API is public over HTTPS without opening a single port at home.
 
-### D61 · release · Releases are built by GitHub Actions: Status: Planned · Updated: 2026-12-01
+### D61 · release · Releases are built by GitHub Actions: Status: Built · Updated: 2026-12-04
 - **Decision:** Harry picked GitHub Actions: pushing a `v*` tag builds the Windows installer (Squirrel, unsigned, auto-update via `update-electron-app` + update.electronjs.org) and Linux `.deb` + `.rpm` (no auto-update) on clean runners and attaches them to a GitHub Release; the website links to the latest release; macOS shown as "coming soon".
 - **Why:** both installers always come from the same commit; no skipped Linux uploads; each release links to its build log (reproducible, auditable, reads well to employers).
 - **Alternatives rejected:** hand builds on Windows + WSL (environments drift, uncommitted files leak in, steps get skipped); plain zip (no installer, no updates); signed Windows build (about $10/month, later); macOS (Apple blocks unsigned apps, $99/year).
 - **Trade-off / risk:** a workflow file to maintain; SmartScreen warning until signed; Linux users update by hand.
 - **Revisit if:** users hit the SmartScreen wall, or macOS demand appears.
-- **Evidence:** TBD (first tagged release).
+- **Evidence:** TBD (first tagged release). **2026-12-04:** `.github/workflows/release.yml`, Squirrel startup handled by hand (no electron-squirrel-startup), `update-electron-app` 3.3.0, packaged CSP without `unsafe-eval` (Stockfish WASM runs under it in the packaged build), merged `main@56b1073`. Not run yet: needs the `CHESSBOX_API_URL` repo variable and a `v*` tag.
 - **One-liner:** push a tag, CI builds and publishes Windows + Linux installers.
 
 ### D62 · data · Delete your account (T40, option A): Status: Planned · Updated: 2026-12-01

@@ -49,20 +49,20 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D56 (Planned): `games:list(account)` returns the whole account; Settings pages it.
 - D57 (Planned): a game delete runs alone (imports, runs, verdict saves refused during it, and it during them); those three still run side by side.
 - D58 (Planned): no multi-threaded WASM Stockfish; native Stockfish (D50) is the speed path.
-- D59 (Built): API address set per build via `CHESSBOX_API_URL` (default: Pi over Tailscale); batches capped at 10 calls.
+- D59 (Verified): API address set per build via `CHESSBOX_API_URL` (default: Pi over Tailscale); batches capped at 10 calls.
 - D60 (Planned): API public via Cloudflare Tunnel, no open ports at home (reverses D6 for the API); CORS allows `null` + localhost:3000.
-- D61 (Planned): GitHub Actions builds Windows (auto-update) + Linux (.deb/.rpm) installers on a `v*` tag; macOS "coming soon".
+- D61 (Built): GitHub Actions builds Windows (auto-update) + Linux (.deb/.rpm) installers on a `v*` tag; macOS "coming soon".
 - D62 (Planned): Delete account in Settings, password-confirmed, server row only, other devices drop on `NOT_FOUND`.
 - D63 (Planned): server request logs kept 30 days.
 - D64 (Planned): email kept for verification + password reset, before v1 (revisits D9, changes F3).
 - D65 (Dropped): Google sign-in scrapped; email verification instead (D64).
 - D66 (Planned): R7 = Resend + 6-digit codes (15 min, 5 tries, hashed, single use) + verification required at sign-up + `EmailCode` table.
-- D54 (Planned): Electron permissions allow-list (clipboard write only) + IPC sender check.
+- D54 (Verified): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
 - D52 (Built): Server yes + token not saved → action counts as done, warning toast.
 - D51 (Built): UNAUTHORIZED double-checked with auth.me before signing out.
 - D50 (Planned): Strongest Stockfish = native download set in Settings (fallback built-in) + Open on Lichess.
-- D49 (Planned): Delete imported games per game / selected / account; novelty scrubbed; Settings section.
+- D49 (Built): Delete imported games per game / selected / account; novelty scrubbed; Settings section.
 - D47 (Built): An import saves only nodes reachable from the ticked repertoires, enforced in main.
 - D48 (Built): Lichess imports: 30 s connect, 60 s idle (TUNE), keep saved games, report the count.
 - D46 (Verified): WeakPoints Open in board sits under the drill text after you answer; the drill pauses for Next (replaces auto-advance).
