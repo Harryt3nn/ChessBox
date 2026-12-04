@@ -1,7 +1,7 @@
 # ChessBox: licences and notices
 
 ChessBox is free software by Harry Tennant. Its own code is under the MIT License
-(https://github.com/Harryt3nn/ChessBox/blob/main/documentation/LICENSE).
+(https://github.com/Harryt3nn/ChessBox/blob/main/LICENSE).
 This folder ships with every copy of the app.
 
 ## Stockfish (GPL-3.0)
