@@ -1,6 +1,8 @@
 /*apps/desktop/src/components/TopBar.module.css*/
 
 .bar {
+  position: relative;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   gap: 24px;
@@ -11,6 +13,20 @@
   flex-shrink: 0;
 }
 
+/* the chevron band: the app's only repeating pattern (moodboard T34), hard-stop stripes, no blend */
+.bar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--color-amber) 25%, transparent 25%) -8px 0 / 16px 16px,
+    linear-gradient(225deg, var(--color-amber) 25%, transparent 25%) -8px 0 / 16px 16px;
+  opacity: 0.7;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -18,20 +34,15 @@
   background: none;
   border: none;
   color: var(--color-amber);
-  font-family: inherit;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   cursor: pointer;
 }
 
 .brand:hover {
   color: var(--color-amber-hover);
-}
-
-.brand-icon {
-  width: 26px;
-  height: 26px;
 }
 
 .nav {
@@ -40,8 +51,7 @@
   flex: 1;
 }
 
-.link,
-.icon-button {
+.link {
   display: flex;
   align-items: center;
   padding: 8px 14px;
@@ -52,13 +62,12 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
-.link:hover,
-.icon-button:hover {
+.link:hover {
   color: var(--color-amber);
 }
 

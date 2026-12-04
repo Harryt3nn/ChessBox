@@ -3,7 +3,9 @@
 
 import { useState } from "react";
 import { usernameSchema, passwordSchema, emailSchema } from "@chessbox/shared";
-import { trpc, setAuthToken } from '../trpc'
+import toast from "react-hot-toast";
+import { trpc, adoptToken } from '../trpc'
+import { TOKEN_NOT_SAVED } from "../account/forms";
 import styles from "./logIn.module.css";
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@chessbox/shared/router';
@@ -75,8 +77,8 @@ export function LogIn({ onSuccess }: { onSuccess: (user: User) => void }) {
           ? await trpc.auth.login.mutate({ username, password })
           : await trpc.auth.register.mutate({ username, email, password });
 
-      setAuthToken(result.token);
-      await window.storage.saveAuthToken(result.token);
+      const { saved } = await adoptToken(result.token);
+      if (!saved) toast.error(`Signed in, ${TOKEN_NOT_SAVED}`, { duration: 8000 });
 
       const user = await trpc.auth.me.query();
       onSuccess(user);

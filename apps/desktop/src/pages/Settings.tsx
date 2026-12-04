@@ -1,10 +1,11 @@
 /* apps/desktop/src/pages/Settings.tsx */
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import toast from 'react-hot-toast';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@chessbox/shared/router';
-import { trpc, setAuthToken, changePassword } from '../trpc';
-import { accountError, newPasswordError } from '../account/forms';
+import { trpc, changePassword, forgetToken, sessionEnded } from '../trpc';
+import { accountError, newPasswordError, SESSION_ENDED, SIGN_OUT_NOT_SAVED, TOKEN_NOT_SAVED } from '../account/forms';
 import styles from './Settings.module.css';
 
 // one page for the account (T18): who you are, linked chess sites, change username, change password
@@ -12,6 +13,8 @@ import styles from './Settings.module.css';
 type Profile = inferRouterOutputs<AppRouter>['auth']['me'];
 type Site = 'lichess' | 'chesscom';
 type Note = { kind: 'ok' | 'error'; text: string } | null;
+// true when the error meant the session is over and this device has signed out (D51)
+type CheckSession = (err: unknown) => Promise<boolean>;
 
 const SITES: { id: Site; label: string; field: 'lichessName' | 'chesscomName' }[] = [
   { id: 'lichess', label: 'Lichess', field: 'lichessName' },
@@ -26,7 +29,7 @@ interface SettingsProps {
 const NoteLine = ({ note }: { note: Note }) =>
   note && <p className={note.kind === 'ok' ? styles.ok : styles.error} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>;
 
-function LinkedSite({ site, current, onLinked }: { site: (typeof SITES)[number]; current: string | null; onLinked: (name: string) => void }) {
+function LinkedSite({ site, current, onLinked, checkSession }: { site: (typeof SITES)[number]; current: string | null; onLinked: (name: string) => void; checkSession: CheckSession }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -42,6 +45,7 @@ function LinkedSite({ site, current, onLinked }: { site: (typeof SITES)[number];
       setEditing(false);
       setNote({ kind: 'ok', text: `Linked to ${username}.` });
     } catch (err) {
+      if (await checkSession(err)) return;
       setNote({ kind: 'error', text: accountError(err, `Couldn't link ${site.label}.`) });
     } finally {
       setBusy(false);
@@ -80,7 +84,7 @@ function LinkedSite({ site, current, onLinked }: { site: (typeof SITES)[number];
   );
 }
 
-function ChangeUsername({ current, onChanged }: { current: string; onChanged: (username: string) => void }) {
+function ChangeUsername({ current, onChanged, checkSession }: { current: string; onChanged: (username: string) => void; checkSession: CheckSession }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -96,6 +100,7 @@ function ChangeUsername({ current, onChanged }: { current: string; onChanged: (u
       setPassword('');
       setNote({ kind: 'ok', text: `You're now ${result.username}. Sign in with it next time.` });
     } catch (err) {
+      if (await checkSession(err)) return;
       setNote({ kind: 'error', text: accountError(err, "Couldn't change your username.") });
     } finally {
       setBusy(false);
@@ -118,7 +123,7 @@ function ChangeUsername({ current, onChanged }: { current: string; onChanged: (u
   );
 }
 
-function ChangePassword() {
+function ChangePassword({ checkSession }: { checkSession: CheckSession }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -132,12 +137,14 @@ function ChangePassword() {
 
     setBusy(true);
     try {
-      await changePassword({ currentPassword: current, newPassword: next });
+      const { saved } = await changePassword({ currentPassword: current, newPassword: next });
+      if (!saved) toast.error(`Password changed, ${TOKEN_NOT_SAVED}`, { duration: 8000 });
       setCurrent('');
       setNext('');
       setConfirm('');
       setNote({ kind: 'ok', text: 'Password changed.' });
     } catch (err) {
+      if (await checkSession(err)) return;
       setNote({ kind: 'error', text: accountError(err, "Couldn't change your password.") });
     } finally {
       setBusy(false);
@@ -168,12 +175,24 @@ const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // a ref so `load` keeps one identity and its effect runs once, not on every App render
+  const logout = useRef(onLogout);
+  logout.current = onLogout;
+  const checkSession = useCallback<CheckSession>(async err => {
+    if (!(await sessionEnded(err))) return false;
+    toast.error(SESSION_ENDED);
+    logout.current();
+    return true;
+  }, []);
+
   const load = useCallback(() => {
     setLoadError(null);
     trpc.auth.me.query()
       .then(setProfile)
-      .catch(err => setLoadError(accountError(err, "Couldn't load your account.")));
-  }, []);
+      .catch(async err => {
+        if (!(await checkSession(err))) setLoadError(accountError(err, "Couldn't load your account."));
+      });
+  }, [checkSession]);
   useEffect(load, [load]);
 
   function update(patch: Partial<Profile>) {
@@ -184,8 +203,7 @@ const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
   }
 
   async function signOut() {
-    setAuthToken(null);
-    await window.storage.clearAuthToken();
+    if (!(await forgetToken())) toast.error(SIGN_OUT_NOT_SAVED, { duration: 8000 });
     onLogout();
   }
 
@@ -225,19 +243,19 @@ const Settings = ({ onLogout, onUserChange }: SettingsProps) => {
             <h2 className={styles.heading}>Linked accounts</h2>
             <p className={styles.hint}>Used to import your games. ChessBox checks the account exists before saving it.</p>
             {SITES.map(site => (
-              <LinkedSite key={site.id} site={site} current={profile[site.field]} onLinked={name => update({ [site.field]: name })} />
+              <LinkedSite key={site.id} site={site} current={profile[site.field]} onLinked={name => update({ [site.field]: name })} checkSession={checkSession} />
             ))}
           </section>
 
           <section className={styles.section}>
             <h2 className={styles.heading}>Change username</h2>
-            <ChangeUsername current={profile.username} onChanged={username => update({ username })} />
+            <ChangeUsername current={profile.username} onChanged={username => update({ username })} checkSession={checkSession} />
           </section>
 
           <section className={styles.section}>
             <h2 className={styles.heading}>Change password</h2>
             <p className={styles.hint}>Other devices stay signed in until their login expires (up to 3 days).</p>
-            <ChangePassword />
+            <ChangePassword checkSession={checkSession} />
           </section>
         </>
       )}

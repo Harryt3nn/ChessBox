@@ -4,6 +4,11 @@ import { TRPCClientError } from '@trpc/client';
 import { passwordSchema } from '@chessbox/shared';
 
 export const UNREACHABLE = "Can't reach the ChessBox server. Check Tailscale is connected and try again.";
+// D52, finishes "Signed in, …" / "Password changed, …"
+export const TOKEN_NOT_SAVED = "but this device couldn't save your sign-in, so you'll need to sign in again next time ChessBox opens.";
+// D51
+export const SESSION_ENDED = "Your session ended. Please sign in again.";
+export const SIGN_OUT_NOT_SAVED = "Signed out, but this device couldn't remove your saved sign-in, so ChessBox may sign you back in next time it opens.";
 
 /** what's wrong with a new password before it's sent, or null; the same rules the server applies */
 export function newPasswordError(next: string, confirm: string): string | null {

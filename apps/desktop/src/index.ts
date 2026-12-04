@@ -1,6 +1,7 @@
 /*apps/desktop/src/index.ts*/
 
 import { app, BrowserWindow, ipcMain, dialog, session, type IpcMainInvokeEvent } from "electron";
+import { updateElectronApp, UpdateSourceType } from "update-electron-app";
 import fs from "fs";
 import path from "path";
 import { IMPORT_LIMITS, sanitiseFolders, sanitiseRepertoire } from "./importsAndExports/sanitiseImport";
@@ -22,6 +23,7 @@ import {
   loadAuthToken,
   clearAuthToken
 } from "./Storage/MainStorage";
+import { handleSquirrelEvent } from "./squirrelStartup";
 
 
 
@@ -188,11 +190,19 @@ app.on("web-contents-created", (_event, contents) => {
   contents.on("will-attach-webview", event => event.preventDefault());
 });
 
-app.on("ready", () => {
-  session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(isAllowedPermission(permission)));
-  session.defaultSession.setPermissionCheckHandler((_contents, permission) => isAllowedPermission(permission));
-  createWindow();
-});
+const startedByInstaller = handleSquirrelEvent(() => app.quit());
+
+// checks GitHub Releases through update.electronjs.org (D61); it does nothing in dev builds and on Linux
+if (!startedByInstaller) {
+  updateElectronApp({
+    updateSource: { type: UpdateSourceType.ElectronPublicUpdateService, repo: "Harryt3nn/ChessBox" },
+  });
+  app.on("ready", () => {
+    session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(isAllowedPermission(permission)));
+    session.defaultSession.setPermissionCheckHandler((_contents, permission) => isAllowedPermission(permission));
+    createWindow();
+  });
+}
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
