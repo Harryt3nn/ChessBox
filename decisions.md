@@ -619,3 +619,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** daily sign-ups approach 100, or Resend's terms change.
 - **Evidence:** TBD (R7 tests).
 - **One-liner:** a 6-digit emailed code verifies your account and resets a forgotten password.
+
+### D67 · auth · R7's two open points: existing accounts and resend limits: Status: Planned · Updated: 2026-12-04
+- **Decision:** Harry 2026-12-04 ("just go for your recommendation"): (a) accounts that exist before R7 count as verified: the migration backfills `emailVerifiedAt = now()`; (b) a new code can be sent 60 s after the last one, at most 5 codes per address per hour (TUNE); over the limit → `TOO_MANY_REQUESTS` "Try again in N seconds."
+- **Why:** (a) only a handful of accounts exist (Harry and people he knows); locking one out over a mistyped old email is worse than a reset code going to a dead address. (b) Resend Free sends ~100 emails a day (Pass 7): one person hammering resend could block every sign-up for the day.
+- **Alternatives rejected:** (a) B: verify at next sign-in (a mistyped email leaves the account stuck until fixed by hand). (b) A: 60 s cooldown only (doesn't protect the daily cap).
+- **Trade-off / risk:** old accounts' emails stay unchecked until their owner uses reset; an extra limiter to test.
+- **Revisit if:** sign-ups grow past a few a day, or abuse of the resend button shows up.
+- **Evidence:** TBD (R7 tests).
+- **One-liner:** old accounts stay usable, and codes can't be spammed past Resend's daily limit.
+
