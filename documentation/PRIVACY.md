@@ -35,8 +35,10 @@ Uninstalling ChessBox does not remove this folder. Delete it by hand to remove e
 | Password, stored only as an Argon2id hash (the password itself is never stored) | To sign you in | Until you delete the account |
 | Lichess and Chess.com usernames you link | To import your games | Until you unlink them or delete the account |
 | When the account was created, and a counter that signs out other devices after a password change | Account security | Until you delete the account |
+| When your email was verified, and the 6-digit codes emailed to you, stored only as a hash with their expiry and number of tries | To check you own the address, and to reset a forgotten password | Until you delete the account; an unused code is replaced by the next one and stops working after 15 minutes |
 | Request logs: your IP address, the time and the address requested. No passwords or request bodies | Security and abuse investigation | 30 days |
 | Your IP address and username while you sign in or sign up, in memory only | Rate limiting (10 attempts per 15 minutes) | Up to 1 hour, never written to disk |
+| Your email address when a code is requested, in memory only | Limiting codes (one a minute, five an hour) | Up to 1 hour, never written to disk |
 
 **Lawful basis (UK GDPR Art. 6):** running your account is needed to provide the service you asked for
 (contract, Art. 6(1)(b)). Request logs and rate limiting are kept for the legitimate interest of keeping the
@@ -47,6 +49,9 @@ service and its users secure (Art. 6(1)(f)).
   under its Data Processing Addendum. It sees your IP address and the encrypted connection's contents
   as they pass through. Cloudflare is based in the USA, so this involves an international transfer,
   covered by Cloudflare's safeguards in that addendum.
+- **Resend** sends the emails with your codes, as a processor under its Data Processing Addendum. It sees
+  your email address and the email it delivers. Resend is based in the USA, so this involves an
+  international transfer, covered by the safeguards in that addendum.
 - **Lichess and Chess.com:** when you link an account, the server asks the site whether that username
   exists. That request comes from the server, so they see the server's address, not yours.
 - No one else. Nothing is sold, and there is no advertising, analytics or tracking.
