@@ -57,7 +57,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D64 (Planned): email kept for verification + password reset, before v1 (revisits D9, changes F3).
 - D65 (Dropped): Google sign-in scrapped; email verification instead (D64).
 - D66 (Built): R7 = Resend + 6-digit codes (15 min, 5 tries, hashed, single use) + verification required at sign-up + `EmailCode` table.
-- D67 (Built) R7: accounts made before it count as verified; a new code every 60 s at most, 5 per address per hour.
+- D67 (Built): R7: accounts made before it count as verified; a new code every 60 s at most, 5 per address per hour.
 - D68 (Built): ECC plugin installed (428 skills, 79 agents, 28 hooks); CLAUDE.md wins over its skills.
 - D54 (Verified): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
