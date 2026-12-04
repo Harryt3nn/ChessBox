@@ -55,6 +55,7 @@ Pick up here. Tick things off as they land. Details live in `tasks.md` (R1–R7)
 ## Commands
 
 ```
+git pull && docker compose --env-file ./apps/api/.env up -d --build   # on the Pi, in ~/chessbox-server: rebuild the API
 ./ctx.sh sync                                  # pull the latest plan docs
 cd apps/desktop && npm test && npm start       # check the app
 git fetch && git log --oneline -3 origin/main  # inside vendor/chessbox-server: is the server pushed?
