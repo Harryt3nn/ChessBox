@@ -23,7 +23,7 @@ export interface RunSummary {
   inPrep: number; // games that never left the repertoire
 }
 
-interface GameFile {
+export interface GameFile {
   key: string; // "<site>:<gameId>"
   file: string;
   username: string; // the folder it was imported into: the account it belongs to
@@ -42,7 +42,7 @@ export async function loadNovelty(repertoireId: string): Promise<NoveltyFile | n
   return data && typeof data === "object" ? (data as NoveltyFile) : null;
 }
 
-async function listGames(): Promise<GameFile[]> {
+export async function listGames(): Promise<GameFile[]> {
   const out: GameFile[] = [];
   for (const site of SITES) {
     const siteDir = path.join(GAMES_DIR, site);
@@ -72,7 +72,7 @@ export async function listAccounts(): Promise<string[]> {
 }
 
 /** the tag pairs at the top of a PGN, without parsing the moves */
-function readTags(pgn: string): Record<string, string> {
+export function readTags(pgn: string): Record<string, string> {
   const tags: Record<string, string> = {};
   for (const m of pgn.matchAll(/^\[(\w+)\s+"([^"]*)"\]/gm)) tags[m[1]] = m[2];
   return tags;
@@ -174,4 +174,29 @@ export async function updateFinding(repertoireId: string, key: string, update: F
     };
   }
   await fs.promises.writeFile(noveltyPath(repertoireId), JSON.stringify(file), "utf8");
+}
+
+/**
+ * drops games from every repertoire's novelty results and rebuilds findings and node hits from what is
+ * left (D49): a finding still produced by another game keeps its verdict and status
+ */
+export async function scrubNovelty(
+  drop: (key: string, file: NoveltyFile) => boolean,
+  droppedAccount?: string,
+): Promise<void> {
+  if (!fs.existsSync(NOVELTY_DIR)) return;
+  for (const name of await fs.promises.readdir(NOVELTY_DIR)) {
+    const repertoireId = name.slice(0, -".json".length);
+    if (!name.endsWith(".json") || !isSafeId(repertoireId)) continue;
+    const file = await loadNovelty(repertoireId);
+    if (!file) continue;
+
+    const accounts = droppedAccount && file.accounts ? file.accounts.filter(a => a !== droppedAccount) : file.accounts;
+    const scrubbed: NoveltyFile = { ...file, ...(accounts ? { accounts } : {}) };
+    const games = Object.fromEntries(Object.entries(file.games).filter(([key]) => !drop(key, scrubbed)));
+    if (Object.keys(games).length === Object.keys(file.games).length && accounts?.length === file.accounts?.length) continue;
+
+    const next: NoveltyFile = { ...scrubbed, updatedAt: Date.now(), games, ...buildResults(games, file.findings) };
+    await fs.promises.writeFile(noveltyPath(repertoireId), JSON.stringify(next), "utf8");
+  }
 }

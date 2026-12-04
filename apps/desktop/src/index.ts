@@ -11,6 +11,8 @@ import { importChesscom } from "./Storage/ChesscomImporter";
 import { importLichess } from "./Storage/LichessImporter";
 import { listAccounts, loadNovelty, runNovelty, updateFinding, type FindingUpdate } from "./Storage/NoveltyRunner";
 import { weakpointsGrade, weakpointsQueue } from "./Storage/WeakPoints";
+import { deleteAccount, deleteGames, listAccountGames, listGameAccounts } from "./Storage/GameStore";
+import { alongside } from "./Storage/busy";
 import {
   loadFolders,
   saveFolders,
@@ -100,7 +102,7 @@ handle(
 
 handle("import-lichess", async (_event, username: string) => {
   try {
-    const result = await importLichess(username);
+    const result = await alongside("an import", () => importLichess(username));
     return result;
   } catch (err) {
     console.error("Lichess import failed:", err);
@@ -115,7 +117,7 @@ handle("import-lichess", async (_event, username: string) => {
 
 handle("import-chesscom", async (_event, username: string) => {
   try {
-    const result = await importChesscom(username);
+    const result = await alongside("an import", () => importChesscom(username));
     return result;
   } catch (err) {
     console.error("Chess.com import failed:", err);
@@ -132,7 +134,7 @@ handle("import-chesscom", async (_event, username: string) => {
 handle("novelty:run", (event, repertoireId: unknown, mode: unknown, accounts: unknown) => {
   if (typeof repertoireId !== "string" || (mode !== "latest" && mode !== "all")) throw new Error("Invalid novelty run");
   const picked = Array.isArray(accounts) ? accounts.filter((a): a is string => typeof a === "string") : undefined;
-  return runNovelty(repertoireId, mode, (done, total) => event.sender.send("novelty:progress", done, total), picked);
+  return alongside("a Novelty run", () => runNovelty(repertoireId, mode, (done, total) => event.sender.send("novelty:progress", done, total), picked));
 });
 
 handle("novelty:accounts", () => listAccounts());
@@ -144,8 +146,17 @@ handle("novelty:load", (_event, repertoireId: unknown) => {
 
 handle("novelty:update", (_event, repertoireId: unknown, key: unknown, update: unknown) => {
   if (typeof repertoireId !== "string" || typeof key !== "string" || !update || typeof update !== "object") throw new Error("Invalid finding update");
-  return updateFinding(repertoireId, key, update as FindingUpdate);
+  return alongside("saving a verdict", () => updateFinding(repertoireId, key, update as FindingUpdate));
 });
+
+// imported games (D49): main checks every key and account; a delete runs alone (D57)
+handle("games:accounts", () => listGameAccounts());
+
+handle("games:list", (_event, account: unknown) => listAccountGames(account));
+
+handle("games:deleteGames", (_event, keys: unknown) => deleteGames(keys));
+
+handle("games:deleteAccount", (_event, account: unknown) => deleteAccount(account));
 
 // WeakPoints (D32): main builds the queue and schedules; the renderer only says right or wrong, and the move it played (D30)
 handle("weakpoints:queue", (_event, repertoireId: unknown, mode: unknown, branchId: unknown) => weakpointsQueue(repertoireId, mode, branchId));

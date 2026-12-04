@@ -44,6 +44,7 @@ The graph model comes from [chessgraph.net](https://chessgraph.net), which repre
 - Sign up and sign in, with the session stored encrypted by the operating system.
 - Link your Lichess and Chess.com usernames, and change your username or password from one settings page.
 - Import your blitz and rapid games from both sites. A Lichess import that stalls gives up, keeps the games it already saved and tells you how many.
+- Delete imported games from Settings, one at a time, a selection or a whole account, with the matching Novelty Finder results cleaned up.
 
 ## How it works
 
@@ -151,7 +152,7 @@ Copy-Item -Recurse ..\..\node_modules\electron .\node_modules\electron
 - Passwords are hashed with Argon2id, and login does the same hashing work whether or not the username exists, so it takes about the same time.
 - Sessions are JWTs that last 3 days, stored on disk encrypted by the operating system.
 - Login and registration are rate-limited, and browsers can only call the API from an allow-list of origins (CORS).
-- The renderer runs sandboxed, and the main process re-checks everything that arrives over IPC or from an imported file, including refusing ids such as `__proto__` that could tamper with JavaScript objects.
+- The renderer runs sandboxed with every permission denied except writing to the clipboard, IPC calls are only answered for the app's own page, and packaged builds run under a Content Security Policy that only reaches the API. The main process re-checks everything that arrives over IPC or from an imported file, including refusing ids such as `__proto__` that could tamper with JavaScript objects.
 - The API is published through a Cloudflare Tunnel, so the server opens no inbound ports, and the database is never exposed outside its Docker network. Server request logs are kept for 30 days.
 
 The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCHITECTURE.md#security).
@@ -161,13 +162,10 @@ The full list is in the Security section of [ARCHITECTURE.md](documentation/ARCH
 **Before launch: testing and hardening**
 - A penetration-test pass over the API and the desktop app. Every item on the list has been triaged. Of the two holes found, reserved ids in imported files are fixed in the app; the other, pinning the JWT algorithm, waits on the next server deploy.
 - Changing your password signs out your other devices. Built and tested on the server, deploying with the same update.
-- Electron locked down further: only clipboard access allowed, and every IPC call checked to come from the app's own page.
-- A stricter Content Security Policy for packaged builds.
 - Server request logs deleted after 30 days.
 - Server dependency updates and a move from Node 20 to Node 22.
 
 **Before launch: features**
-- Delete imported games, one at a time or in bulk, with the matching Novelty Finder results cleaned up.
 - Use the strongest Stockfish: a native engine you download and set in Settings, or open a position on Lichess.
 - Delete your account from inside the app.
 - Installers built by GitHub Actions on every release: Windows (with automatic updates) and Linux.
