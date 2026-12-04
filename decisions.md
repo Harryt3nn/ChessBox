@@ -617,7 +617,7 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Alternatives rejected:** Amazon SES (sandbox approval, more setup); Gmail SMTP (exposes Harry's Gmail, daily caps); links to a web page (a second front end); verification optional (Claude's recommendation, not taken); columns on `User` (one live code per user).
 - **Trade-off / risk:** sign-up depends on Resend being up. Resend Free sends at most 100 emails a day and 3,000 a month (Pass 7), so sign-ups plus resends cap at about 100 a day. Resend sees recipient addresses (PRIVACY.md must name it). Still open, decided at build time: what happens to accounts that already exist unverified, and the resend-code cooldown.
 - **Revisit if:** daily sign-ups approach 100, or Resend's terms change.
-- **Evidence:** **2026-12-04:** server `0be836e` live on the Pi (97 server tests); desktop code screens merged `main@8910339` (342 tests). Real email delivery not yet tested.
+- **Evidence:** **2026-12-04:** server `0be836e` live on the Pi (97 server tests); desktop code screens merged `main@8910339` (342 tests). Harry 2026-12-04: forgot password works end to end with a real emailed code (Resend domain verified, key OK). Sign-up-with-code and old-account sign-in not yet reported.
 - **One-liner:** a 6-digit emailed code verifies your account and resets a forgotten password.
 
 ### D67 · auth · R7's two open points: existing accounts and resend limits: Status: Built · Updated: 2026-12-04
