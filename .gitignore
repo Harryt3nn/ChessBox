@@ -97,3 +97,6 @@ out/
 !.env.example
 .claude/
 .vscode/settings.json
+
+# generated at package time by apps/desktop/scripts/third-party-licenses.mjs
+apps/desktop/legal/THIRD_PARTY_LICENSES.txt

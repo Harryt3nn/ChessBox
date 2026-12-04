@@ -6,6 +6,7 @@ import readline from "readline";
 import { Readable } from "stream";
 import { ensureDirs, LICHESS_DIR } from "./MainStorage";
 import { isSafeId } from "../importsAndExports/sanitiseImport";
+import { USER_AGENT } from "./userAgent";
 
 // a single game's PGN is a few KB; anything far larger isn't a real game
 const MAX_PGN_BYTES = 200_000;
@@ -51,7 +52,7 @@ export async function importLichess(username: string): Promise<LichessImportResu
     try {
       const res = await fetch(
         `https://lichess.org/api/games/user/${username}?perfType=${perf}&pgnInJson=true`,
-        { headers: { Accept: "application/x-ndjson" }, signal: abort.signal }
+        { headers: { Accept: "application/x-ndjson", "User-Agent": USER_AGENT }, signal: abort.signal }
       );
       connected = true;
       if (!res.ok) return `Lichess had an error (${res.status}) fetching ${perf} games${keptNote()}`;

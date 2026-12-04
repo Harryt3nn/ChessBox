@@ -4,16 +4,17 @@
   <head>
     <link rel="icon" type="image/png" href="/public/icons/icon.png" />
     <meta charset="UTF-8" />
-   <meta
-  http-equiv="Content-Security-Policy"
-  content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data:; connect-src 'self' http://localhost:3001 http://100.79.222.16:3001 ws://localhost:3000; img-src 'self' data:"/>
+    <%
+      // dev needs eval (webpack source maps) and the dev server's live-reload socket; a packaged build gets neither
+      const dev = webpackConfig.mode === 'development';
+      const api = new URL(process.env.CHESSBOX_API_URL).origin;
+    %>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'<%= dev ? " 'unsafe-eval'" : '' %>; connect-src 'self' <%= api %><%= dev ? ' http://localhost:3001 ws://localhost:3000' : '' %>; img-src 'self' data:"/>
     <title>ChessBox</title>
   </head>
   <body>
     <div id="root"></div>
   </body>
 </html>
-
-
-<!-- TODO: tighten CSP before packaging — unsafe-eval and the webpack-dev-server
-     websocket origin are dev-only requirements, not needed in production -->

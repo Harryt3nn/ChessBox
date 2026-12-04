@@ -7,6 +7,8 @@ import { createTRPCClient, httpBatchLink, TRPCClientError } from '@trpc/client';
 
 type User = inferRouterOutputs<AppRouter>['auth']['me'];
 
+declare const __API_URL__: string;
+
 let authToken: string | null = null;
 
 export function setAuthToken(token: string | null) {
@@ -16,7 +18,9 @@ export function setAuthToken(token: string | null) {
 export const trpc = createTRPCClient<AppRouter>({
   links: [
     httpBatchLink({
-      url: 'http://100.79.222.16:3001/trpc',
+      url: __API_URL__,
+      // the server refuses batches of more than 10 calls
+      maxItems: 10,
       headers: () => (authToken ? { authorization: `Bearer ${authToken}` } : {}),
     }),
   ],

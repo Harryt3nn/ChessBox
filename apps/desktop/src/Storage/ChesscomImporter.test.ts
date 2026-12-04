@@ -12,6 +12,7 @@ const dataDir = await vi.hoisted(async () => {
 vi.mock('electron', () => ({ app: { getPath: () => dataDir }, safeStorage: {} }));
 
 import { importChesscom } from './ChesscomImporter';
+import { USER_AGENT } from './userAgent';
 
 const ARCHIVE = 'https://api.chess.com/pub/player/harry/games/2026/11';
 
@@ -59,5 +60,13 @@ describe('importChesscom', () => {
     stubChesscom([]);
     expect(await importChesscom('../harry')).toEqual({ ok: false, error: 'Invalid username' });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('names ChessBox in the User-Agent of every request', async () => {
+    stubChesscom([]);
+    await importChesscom('harry');
+    const calls = vi.mocked(fetch).mock.calls;
+    expect(calls).toHaveLength(2);
+    for (const [, init] of calls) expect(init?.headers).toMatchObject({ 'User-Agent': USER_AGENT });
   });
 });
