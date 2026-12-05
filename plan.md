@@ -76,6 +76,8 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 **Pending / Unconfirmed** (*not decided*; each with the condition that decides it):
 - ~~Deadline~~ Resolved 2026-12-04: v1 deadline is **today, 2026-12-04** (Harry: "assume the deadline for all is today"). Registry filled.
 - Storage after MVP: Harry 2026-12-01 wants "full db storage with no filesystem storage" post-MVP (reverses D3). *Decide the schema and migration when MVP ships.*
+- Real user IP behind the Cloudflare Tunnel (R5): *not decided*. Claude rec A: `trustProxy` for the tunnel hop + port 3001 on 127.0.0.1. Decides when Harry picks (needs: cloudflared as Pi service or container). Details `agents/v1-launch-next.md` §3a.
+- How logs are deleted after 30 days (D63): *not decided*. Claude rec A: Docker journald driver + `MaxRetentionSec=30day`. Decides when Harry picks. Details `agents/v1-launch-next.md` §3b.
 - Backups: Harry 2026-12-01 "we could backup the files locally". *Not decided: which files (logs, database), where, how often, how long. Decide at R5 deploy.*
 
 **Active gates** (date · what must work · what we fall back to if it doesn't):

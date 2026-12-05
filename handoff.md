@@ -13,6 +13,13 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-05 · v1 nearly there: R1, R2, R7 live; two 🟠s and testing left
+- **Done:** server `0be836e` live on the Pi (hardening, delete account, email codes; 97 tests). Desktop `main@8910339` (342 tests): delete account, code screens, Forgot password, PRIVACY names Resend. Postgres password rotated. Resend domain verified; reset tested by Harry with a real email ✅. D67 + D68 (ECC) logged.
+- **In progress:** nothing uncommitted. Desktop `main` 43 commits ahead of GitHub, not pushed.
+- **Next step:** open `agents/v1-launch-next.md`: Harry finishes the R7 test, picks the 2 🟠s (real IP behind tunnel, 30-day logs), then R5 → R6.
+- **Gotchas:** ECC Fact-Forcing Gate hook before the first Bash. Pi rebuild needs `--env-file ./apps/api/.env`. Packaged-app tests use Harry's real session.
+- **Commands to run:** `./ctx.sh sync` · `cd apps/desktop && npm test` · `curl -s http://100.79.222.16:3001/health`
+
 ## 2026-12-04 · v1 push (deadline today): every desktop branch merged
 - **Done:** `main@43afadc` (not pushed): release pipeline (workflow, Squirrel startup, auto-update, packaged CSP), api-url, release-legal-prep, T48, T44 (+ Settings wiring), sign-up Terms/Privacy links, root LICENSE, T51. 338 tests, lint 0/0. Deadline filled (2026-12-04).
 - **In progress:** nothing uncommitted. Server untouched: `origin/main` still 0ab5ac2.
