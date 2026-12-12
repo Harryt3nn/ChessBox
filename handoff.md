@@ -13,6 +13,11 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-12 evening · server main reviewed, tunnel reaffirmed
+- **Done:** reviewed server `main@95ce993` (Harry merged his 12-01 deploy branch): 134 tests, `tsc` clean, code fixes logged as D74; its Caddy (ports 80/443) conflicted with D60, so Harry picked A: tunnel stays (D73). JWT secret ≥ 32 chars (Harry). Handover rewritten against `95ce993`.
+- **Next step:** Harry sends `agents/r5-server-handover.md` to the server agent → branch `r5-tunnel` → Claude reviews → Harry's Pi steps → desktop URL + F7 + pointer bump → R6.
+- **Gotchas:** don't rebuild the Pi from `95ce993` as is (needs `DOMAIN`, takes port 80, drops `:3001`). Once R5 is up, `:3001` over Tailscale stops answering.
+
 ## 2026-12-12 · MVP audit + R5 decisions logged
 - **Done:** stage-1 MVP confirmed complete (all M1–M7). Harry: "go with your recommendation on anything" → D69 real IP (cloudflared container, trust one hop, `127.0.0.1:3001`, `api.harrytennant.dev`), D70 journald 30 days, D71 nightly DB dump kept 7 days, D72 timeout 8 s. T29/T30 closed. Desktop `main` confirmed pushed.
 - **In progress:** nothing in code. 4 merged worktrees in `ChessBox-wt/`: junctions removed, but `git worktree remove` refuses submodule worktrees; left as is.

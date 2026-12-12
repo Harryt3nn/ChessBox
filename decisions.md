@@ -674,3 +674,21 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** linking feels slow, or upstream timeouts show up in logs.
 - **Evidence:** `connection.ts` already uses 8 s (server `0be836e`).
 - **One-liner:** linking an account waits up to 8 seconds for Lichess or Chess.com.
+
+### D73 · trust and access · The tunnel stays; the merged Caddy setup goes (reaffirms D60 / D69): Status: Planned · Updated: 2026-12-12
+- **Decision:** Harry 2026-12-12 picked **A**: server `main@95ce993` ("ADD: final", merging his 2026-12-01 local deploy branch) brought a `caddy` service on ports 80 / 443 with Let's Encrypt; it is replaced by a `cloudflared` service. Everything else in that merge stays (D74). Simplifies D69's mechanics: the API port is not published at all (`expose: 3001`, as merged), and `TRUST_PROXY=true` trusts exactly one hop, whichever compose peer it is, so no pinned subnet or fixed address is needed.
+- **Why:** D60's reason still holds: no inbound door on the home network where the Pi is also the adblocker; home IP hidden. The merged one-hop trust already reads the right `X-Forwarded-For` entry behind cloudflared.
+- **Alternatives rejected:** B keep Caddy (router forwards 80 / 443, home IP in DNS, a likely clash with whatever already listens on port 80 on the Pi, breaks on an IP change).
+- **Trade-off / risk:** Cloudflare sees decrypted traffic (accepted in D60). With the port unpublished, maintenance calls go through `docker compose exec` on the Pi.
+- **Revisit if:** the API moves to a VPS (Caddy then makes sense there).
+- **Evidence:** TBD (health check from outside Tailscale after R5). Review of `95ce993`: 134 server tests pass, `tsc` clean (Claude, scratch clone, 2026-12-12).
+- **One-liner:** the public API comes in through Cloudflare's tunnel, not through ports opened at home.
+
+### D74 · security · Pre-launch scan fixes merged into server main: Status: Built · Updated: 2026-12-12
+- **Decision:** Harry's own merge, 2026-12-12 (`95ce993`, from his 2026-12-01 pre-launch scan branch `66111c0`): (a) `loginByIp`: at most 30 password checks per IP per 15 min (TUNE), whatever the username, never cleared on success, on login and on every re-auth; (b) the API refuses to start in production with a `JWT_SECRET` under 32 characters (Harry 2026-12-12: his is longer); (c) migration `20261201120000_normalize_emails` trims and lowercases stored emails, skipping any pair that would collide (left for a manual call); (d) a one-off `migrate` service runs `prisma migrate deploy` before the API starts; container healthchecks; `/health` capped at 2 s and 503 `{status:"error"}`; `dockerfile` → `Dockerfile` (closes plan §8's case question); generated Prisma files untracked.
+- **Why:** each Argon2id check blocks the event loop ~0.25 s, so one IP rotating usernames could stall the server (a); a short secret can be brute-forced from any token and logins forged (b); the duplicate-email check is an exact match, so old mixed-case rows slipped past it (c).
+- **Alternatives rejected:** not recorded (scan output).
+- **Trade-off / risk:** (a) 30 tries / 15 min per IP is shared by everyone behind one NAT; (c) is a data change that runs on deploy; its migration name sorts before the already-applied `add_email_codes`, which `migrate deploy` still applies.
+- **Revisit if:** genuine users hit the per-IP login limit.
+- **Evidence:** 134 server tests pass, `tsc` clean at `95ce993` (Claude, scratch clone, 2026-12-12). Not deployed yet.
+- **One-liner:** the scan's fixes (login flood limit, strong JWT secret, clean emails, migrations on deploy) are on server main.
