@@ -9,10 +9,10 @@ Read this, then `tasks.md` ▶ Now · Release v1. Everything below is what's lef
 - **Done for v1:** R1 hardening, R2 delete account, R3 merges, R6 pipeline (built, never run), R7 email codes (server + desktop), Postgres password rotated (2026-12-04), Resend domain verified, DNS records live.
 - **R7 tested by Harry:** forgot password with a real emailed code ✅.
 
-## 1. Finish testing R7 (Harry, ~5 min, `npm start` in `apps/desktop`)
-- [ ] Old account signs in with no code screen (proves the D67 backfill).
-- [ ] Sign up with a second email → code → signed in.
-- [ ] Delete that test account in Settings → Delete account.
+## 1. Finish testing R7: done 2026-12-12 (Harry: "i believe everything works fine")
+- [x] Old account signs in with no code screen (proves the D67 backfill).
+- [x] Sign up with a second email → code → signed in.
+- [x] Delete that test account in Settings → Delete account.
 
 ## 2. Small things on the Pi (Harry)
 - [ ] `RESEND_API_KEY` line has quotes. Fix and check (prints no secret):
@@ -51,4 +51,4 @@ Read this, then `tasks.md` ▶ Now · Release v1. Everything below is what's lef
 - Packaged-app checks: kill every `ChessBox.exe` first, launch with `--remote-debugging-port=9333`. Packaged runs use Harry's real app data and session: never sign out or delete in a test. Overriding `APPDATA` does not give a clean profile.
 - Multi-line scripts for the Pi: paste into a file with `nano`, then `bash file.sh` (a typed `exit` ends the SSH session).
 - Old worktrees in `ChessBox-wt/` (4): merged and clean, junctions removed 2026-12-12, but `git worktree remove` refuses worktrees that hold a submodule. Stopped there (memory rule: no forced folder delete); Harry decides how to finish.
-- After v1: Node 20 → 22 in the server image (end of life), T50 flaky test, F2 native Stockfish, trim ECC with `ecc:agent-sort` if sessions get costly.
+- After v1: Harry's feedback F4–F6 in `tasks.md` ▶ Next (graveyard shows pieces, a back button, FEN scrollbar). Node 20 → 22 in the server image (end of life), T50 flaky test, F2 native Stockfish, trim ECC with `ecc:agent-sort` if sessions get costly.

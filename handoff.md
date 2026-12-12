@@ -16,7 +16,7 @@ For the next session. One entry per handoff, at most ~15 lines.
 ## 2026-12-12 · MVP audit + R5 decisions logged
 - **Done:** stage-1 MVP confirmed complete (all M1–M7). Harry: "go with your recommendation on anything" → D69 real IP (cloudflared container, trust one hop, `127.0.0.1:3001`, `api.harrytennant.dev`), D70 journald 30 days, D71 nightly DB dump kept 7 days, D72 timeout 8 s. T29/T30 closed. Desktop `main` confirmed pushed.
 - **In progress:** nothing in code. 4 merged worktrees in `ChessBox-wt/`: junctions removed, but `git worktree remove` refuses submodule worktrees; left as is.
-- **Next step:** Harry runs the R7 checks (`v1-launch-next.md` §1); build R5's server branch from `agents/r5-server-handover.md`.
+- **Next step:** R7 checks passed (Harry, later the same day). Harry sends `agents/r5-server-handover.md` to the server agent; Claude reviews that branch, then Harry's Pi steps, then the desktop API URL move, then R6. Post-release feedback F4–F6 is in `tasks.md` ▶ Next (F5 needs Harry to say which "back" he means).
 - **Gotchas:** the ECC gate also blocks Bash commands whose text contains destructive-looking words; use Edit for doc changes. `gh` isn't signed in.
 - **Commands to run:** `./ctx.sh sync` · `cd apps/desktop && npm test`
 

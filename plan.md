@@ -56,8 +56,8 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D63 (Planned): server request logs kept 30 days.
 - D64 (Planned): email kept for verification + password reset, before v1 (revisits D9, changes F3).
 - D65 (Dropped): Google sign-in scrapped; email verification instead (D64).
-- D66 (Built): R7 = Resend + 6-digit codes (15 min, 5 tries, hashed, single use) + verification required at sign-up + `EmailCode` table.
-- D67 (Built): R7: accounts made before it count as verified; a new code every 60 s at most, 5 per address per hour.
+- D66 (Verified): R7 = Resend + 6-digit codes (15 min, 5 tries, hashed, single use) + verification required at sign-up + `EmailCode` table.
+- D67 (Verified): R7: accounts made before it count as verified; a new code every 60 s at most, 5 per address per hour.
 - D68 (Built): ECC plugin installed (428 skills, 79 agents, 28 hooks); CLAUDE.md wins over its skills.
 - D69 (Planned): behind the tunnel, `cloudflared` is a compose container; `trustProxy` trusts only its address; API bound to `127.0.0.1:3001`; `api.harrytennant.dev`.
 - D70 (Planned): logs go to journald, `MaxRetentionSec=30day` on the Pi (how D63 is kept).
