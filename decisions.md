@@ -400,13 +400,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** n/a.
 - **One-liner:** Four lanes, one lead, nobody merges alone.
 
-### D43 · auth · A password change signs out other devices (token version): Status: Planned · Updated: 2026-11-24
+### D43 · auth · A password change signs out other devices (token version): Status: Built · Updated: 2026-12-12
 - **Decision:** Harry ("go with your decision", took Claude's rec, drafted by A4): option C. `User.tokenVersion Int @default(0)`; tokens carry `ver`; `createContext` rejects `ver != user.tokenVersion`; `changePassword` increments it. Sub-choices: (1) `changePassword` returns a fresh token `{ok, token}` and Settings saves it, so the changing device stays signed in (amends D28); (2) the desktop signs out + toasts on any `UNAUTHORIZED` from the server, not only at app start; (3) tokens from before the deploy have no `ver` and count as 0, so nobody is signed out by the deploy. Replaces D27.
 - **Why:** closes D27's gap (a stolen token outliving the new password); exact integer match has no same-second bug; the same counter gives "sign out everywhere" (D9) later.
 - **Alternatives rejected:** A keep D27 (gap stays); B `passwordChangedAt` (`iat` is whole seconds, easy to reject the fresh token); D short access + refresh tokens with a `Session` table (most work, reopens D24; possible stage-2 end state, C doesn't block it).
 - **Trade-off / risk:** one primary-key lookup per authenticated request (TBD measure in server tests); still all-or-nothing per user. Server must deploy before the desktop (2026-10-05 revert).
 - **Revisit if:** per-device sign-out is wanted, or the API leaves Tailscale (then D).
-- **Evidence:** TBD (server tests + Pi deploy).
+- **Evidence:** TBD (server tests + Pi deploy). **2026-12-12:** live on the Pi since the R1/R7 deploys (server `0be836e`, token version used by reset); desktop saves the fresh token (T30 part 1, `main@76fbd29`); sub-choice (2) shipped as D51's double-checked sign-out (T46). Other-device sign-out not yet watched by eye.
 - **One-liner:** Change your password and every other login dies.
 
 ### D44 · process · Lanes become Lead / Features / UI / Security: Status: Built (numbering replaced by D55, 2026-11-29) · Updated: 2026-11-29
@@ -583,13 +583,13 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** 2026-12-04: server `35ad065` on the Pi, backend agent smoke test on the real DB (wrong password refused, right one `{ok:true}`, second session then NOT_FOUND); desktop 4 `deleteAccount` tests, merged `main@c871981`.
 - **One-liner:** one password-confirmed button deletes everything the server knows about you.
 
-### D63 · data · Server request logs kept 30 days: Status: Planned · Updated: 2026-12-01
+### D63 · data · Server request logs kept 30 days: Status: Planned · Updated: 2026-12-12
 - **Decision:** Harry picked 30 days for API request logs (IP, time, path). He also suggested backing the files up locally: what that covers (logs, the database, or both) and where is still open (plan §0 Pending).
 - **Why:** long enough to investigate abuse, short enough to defend under storage limitation (Art. 5(1)(e)); stated in PRIVACY.md.
 - **Alternatives rejected:** 7 days (too short to notice slow abuse); errors only (loses the trail when something goes wrong).
 - **Trade-off / risk:** anything older than 30 days can't be investigated. Backups must put deleted accounts "beyond use" (ICO).
 - **Revisit if:** abuse shows up that needs longer, or Cloudflare's own logs cover the need.
-- **Evidence:** TBD (server rotation built and checked, R1 / R5).
+- **Evidence:** TBD (server rotation built and checked, R1 / R5). **2026-12-12:** how = D70 (journald, 30 days); backups = D71 (database only, 7 days, no logs).
 - **One-liner:** server logs delete themselves after 30 days.
 
 ### D64 · auth · Email is kept, for verification and password reset, before v1: Status: Planned · Updated: 2026-12-01
@@ -638,3 +638,39 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Evidence:** TBD (compare session cost before / after).
 - **One-liner:** ECC's agents, skills and hooks are now part of the toolkit.
 
+
+### D69 · trust and access · Real user IPs behind the Cloudflare Tunnel (R5 3a): Status: Planned · Updated: 2026-12-12
+- **Decision:** Harry 2026-12-12 ("go with your recommendation on anything"), Claude's rec A: (1) `cloudflared` runs as a **container in the server's `docker-compose.yml`** (token in the server `.env` as `TUNNEL_TOKEN`), on a pinned compose subnet with a fixed address; (2) Fastify `trustProxy` is set to **that one address only** (from a `TRUST_PROXY` env var, unset = trust nothing), so `req.ip` is the client IP Cloudflare appended, not anything the client wrote in `X-Forwarded-For`; (3) the API's host port is bound to `127.0.0.1:3001`, so the tunnel is the only way in from outside the Pi; (4) public hostname `api.harrytennant.dev` → `http://api:3001`. The dev app then talks to the tunnel URL too (D59 default changes from the Tailscale IP).
+- **Why:** behind the tunnel every request arrives from one address, so the per-IP limits (login, register, 10 code requests / h) would be shared by every user (R5 blocker). Trusting exactly one hop reads the right entry and can't be spoofed by a client-sent header. A compose service starts, stops and restarts with the API, and its address is fixed in the same file that trusts it.
+- **Alternatives rejected:** B read `CF-Connecting-IP` directly (custom code; anyone reaching the port could forge it unless the port is also locked down, so A's lock-down is needed anyway); C limit by username / email only (register and code requests have no stable key, and spraying across accounts gets through); `trustProxy: true` (takes the leftmost `X-Forwarded-For` entry, which the client controls); cloudflared as a Pi systemd service (one more thing to install and keep in step outside the compose file).
+- **Trade-off / risk:** Tailscale access to `:3001` ends; maintenance goes through the tunnel or SSH on the Pi. A wrong `TRUST_PROXY` falls back to one shared limit (safe, not open). Cloudflare outage = API down.
+- **Revisit if:** the API moves to a VPS (D60 revisit) or a second proxy hop is added.
+- **Evidence:** TBD (server tests with a spoofed header; health check from outside Tailscale after R5).
+- **One-liner:** the server trusts only the tunnel's hop, so each user gets their own rate limit.
+
+### D70 · data · How server logs are deleted after 30 days (D63, R5 3b): Status: Planned · Updated: 2026-12-12
+- **Decision:** Harry 2026-12-12 ("go with your recommendation on anything"), Claude's rec A: every compose service logs to the **`journald`** Docker log driver, and the Pi's `/etc/systemd/journald.conf` sets `MaxRetentionSec=30day` (plus `Storage=persistent`). Harry sets the journald side on the Pi; the compose change goes in the server repo.
+- **Why:** an age limit, which is what PRIVACY.md promises (D63); journald enforces it itself with no cron job; `docker compose logs` still works with this driver.
+- **Alternatives rejected:** B Docker `json-file` size cap (a size, not an age: the notice would need rewording); C dated files + a nightly delete job (more moving parts, fails silently if the job stops).
+- **Trade-off / risk:** the limit covers the whole Pi journal, not only ChessBox (fine: the Pi's own logs don't need longer). journald vacuums on rotation, so the oldest entries can outlive 30 days by up to a rotation interval (TUNE `MaxFileSec=1day` keeps that to a day).
+- **Revisit if:** logs move off the Pi, or a log tool replaces journald.
+- **Evidence:** TBD (`journalctl --header` / oldest entry date checked on the Pi after R5).
+- **One-liner:** the Pi's journal deletes ChessBox logs once they're 30 days old.
+
+### D71 · data · Database backups (plan §0 Pending, R5): Status: Planned · Updated: 2026-12-12
+- **Decision:** Harry 2026-12-12 ("go with your recommendation on anything"), Claude's rec: a nightly `pg_dump` of the database only, at 03:00 by the Pi's crontab, gzipped to `~/chessbox-backups/chessbox-YYYYMMDD.sql.gz` on the Pi, **kept 7 days** (TUNE), then deleted. Logs are never backed up. The script lives in the server repo (`scripts/backup-db.sh`, fails loudly on a bad dump); one restore into a scratch database is tried at R5.
+- **Why:** Harry 2026-12-01 "we could backup the files locally". The database is the only server data that can't be rebuilt (accounts, verified emails). 7 days covers a bad migration noticed late in the week while keeping deleted accounts in backups only briefly (PRIVACY.md already says they may sit in a backup until it's overwritten; ICO "beyond use"). Backing up logs would break D63's 30 days.
+- **Alternatives rejected:** no backups (one bad migration loses every account); 30-day retention (deleted accounts linger a month); off-site copy to Harry's PC or cloud storage (PC isn't always on; cloud is a new service and a new processor in PRIVACY.md).
+- **Trade-off / risk:** the backups sit on the same Pi disk as the database, so a disk failure takes both (Pi SSD reliability is already a Parked concern). Restores are manual.
+- **Revisit if:** the account count grows or the Pi disk acts up: add an off-Pi copy.
+- **Evidence:** TBD (first dump size + a restore test at R5).
+- **One-liner:** the database is dumped every night on the Pi and kept for a week.
+
+### D72 · config · Account-check timeout stays 8 s (R1 open point): Status: Built · Updated: 2026-12-12
+- **Decision:** Harry 2026-12-12 ("go with your recommendation on anything"): the server's Lichess / Chess.com account-check timeout stays **8 s** as in the code and D25; `FRONTEND_CHANGES.md`'s 5 s is the outdated number.
+- **Why:** D25 (2026-11-20) set 8 s before the spec said 5 s, and Harry's rule is that the earlier decision wins. Chess.com is sometimes slow, and 8 s only affects linking a site.
+- **Alternatives rejected:** 5 s (more false "account not found" answers on a slow upstream for no security gain).
+- **Trade-off / risk:** a hung upstream holds a request 3 s longer.
+- **Revisit if:** linking feels slow, or upstream timeouts show up in logs.
+- **Evidence:** `connection.ts` already uses 8 s (server `0be836e`).
+- **One-liner:** linking an account waits up to 8 seconds for Lichess or Chess.com.

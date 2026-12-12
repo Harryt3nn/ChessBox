@@ -13,6 +13,13 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-12 · MVP audit + R5 decisions logged
+- **Done:** stage-1 MVP confirmed complete (all M1–M7). Harry: "go with your recommendation on anything" → D69 real IP (cloudflared container, trust one hop, `127.0.0.1:3001`, `api.harrytennant.dev`), D70 journald 30 days, D71 nightly DB dump kept 7 days, D72 timeout 8 s. T29/T30 closed. Desktop `main` confirmed pushed.
+- **In progress:** nothing in code. 4 merged worktrees in `ChessBox-wt/`: junctions removed, but `git worktree remove` refuses submodule worktrees; left as is.
+- **Next step:** Harry runs the R7 checks (`v1-launch-next.md` §1); build R5's server branch from `agents/r5-server-handover.md`.
+- **Gotchas:** the ECC gate also blocks Bash commands whose text contains destructive-looking words; use Edit for doc changes. `gh` isn't signed in.
+- **Commands to run:** `./ctx.sh sync` · `cd apps/desktop && npm test`
+
 ## 2026-12-05 · v1 nearly there: R1, R2, R7 live; two 🟠s and testing left
 - **Done:** server `0be836e` live on the Pi (hardening, delete account, email codes; 97 tests). Desktop `main@8910339` (342 tests): delete account, code screens, Forgot password, PRIVACY names Resend. Postgres password rotated. Resend domain verified; reset tested by Harry with a real email ✅. D67 + D68 (ECC) logged.
 - **In progress:** nothing uncommitted. Desktop `main` 43 commits ahead of GitHub, not pushed.

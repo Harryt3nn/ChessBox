@@ -59,6 +59,10 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D66 (Built): R7 = Resend + 6-digit codes (15 min, 5 tries, hashed, single use) + verification required at sign-up + `EmailCode` table.
 - D67 (Built): R7: accounts made before it count as verified; a new code every 60 s at most, 5 per address per hour.
 - D68 (Built): ECC plugin installed (428 skills, 79 agents, 28 hooks); CLAUDE.md wins over its skills.
+- D69 (Planned): behind the tunnel, `cloudflared` is a compose container; `trustProxy` trusts only its address; API bound to `127.0.0.1:3001`; `api.harrytennant.dev`.
+- D70 (Planned): logs go to journald, `MaxRetentionSec=30day` on the Pi (how D63 is kept).
+- D71 (Planned): nightly `pg_dump` (database only) on the Pi at 03:00, kept 7 days; logs never backed up.
+- D72 (Built): account-check timeout stays 8 s (D25 beats the spec's 5 s).
 - D54 (Verified): Electron permissions allow-list (clipboard write only) + IPC sender check.
 - D53 (Built): Ids __proto__ / constructor / prototype refused at import (reverses B1).
 - D52 (Built): Server yes + token not saved → action counts as done, warning toast.
@@ -69,16 +73,14 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D48 (Built): Lichess imports: 30 s connect, 60 s idle (TUNE), keep saved games, report the count.
 - D46 (Verified): WeakPoints Open in board sits under the drill text after you answer; the drill pauses for Next (replaces auto-advance).
 - D45 (Built): Moodboard approved, rich not minimal (sunburst + chevron band stay); only Harry's Flaticon icons, otherwise no icon; no emoji or symbol icons.
-- D43 (Planned): A password change signs out other devices via `User.tokenVersion`; the changing device gets a fresh token; any UNAUTHORIZED signs the desktop out; old tokens count as version 0.
+- D43 (Built, live on the Pi): A password change signs out other devices via `User.tokenVersion`; the changing device gets a fresh token; any UNAUTHORIZED signs the desktop out; old tokens count as version 0.
 - D42: Four agents work in parallel (A1 lead + GUI, A2 repertoires, A3 board, A4 server + QA); all 4 review every branch, only A1 merges and writes plan docs (`agents/TEAM.md`).
 - D13: A saved session is cleared only when the server answers `UNAUTHORIZED` or `NOT_FOUND` (deleted account); unreachable / erroring server → stay signed in, toast, local features keep working.
 
 **Pending / Unconfirmed** (*not decided*; each with the condition that decides it):
 - ~~Deadline~~ Resolved 2026-12-04: v1 deadline is **today, 2026-12-04** (Harry: "assume the deadline for all is today"). Registry filled.
 - Storage after MVP: Harry 2026-12-01 wants "full db storage with no filesystem storage" post-MVP (reverses D3). *Decide the schema and migration when MVP ships.*
-- Real user IP behind the Cloudflare Tunnel (R5): *not decided*. Claude rec A: `trustProxy` for the tunnel hop + port 3001 on 127.0.0.1. Decides when Harry picks (needs: cloudflared as Pi service or container). Details `agents/v1-launch-next.md` §3a.
-- How logs are deleted after 30 days (D63): *not decided*. Claude rec A: Docker journald driver + `MaxRetentionSec=30day`. Decides when Harry picks. Details `agents/v1-launch-next.md` §3b.
-- Backups: Harry 2026-12-01 "we could backup the files locally". *Not decided: which files (logs, database), where, how often, how long. Decide at R5 deploy.*
+- ~~Real user IP behind the tunnel~~ Resolved 2026-12-12: D69. ~~Log deletion~~ Resolved: D70. ~~Backups~~ Resolved: D71.
 
 **Active gates** (date · what must work · what we fall back to if it doesn't):
 - {{none yet: set from Harry's feature md}}
