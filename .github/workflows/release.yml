@@ -101,4 +101,5 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "ChessBox $GITHUB_REF_NAME" --generate-notes
+        # the artifacts keep their out/make/<maker>/x64/ folders, and gh uploads files, not folders
+        run: find dist -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --title "ChessBox $GITHUB_REF_NAME" --generate-notes
