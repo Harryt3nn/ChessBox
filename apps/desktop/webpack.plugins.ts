@@ -8,9 +8,9 @@ import type IForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
 const ForkTsCheckerWebpackPlugin: typeof IForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 // the API address is fixed per build (set CHESSBOX_API_URL when packaging a release);
-// the default is the Pi over Tailscale until the public address exists.
+// the default is the Pi behind the Cloudflare Tunnel (D60, D73).
 // Written back to the environment so src/index.html builds its CSP from the same address.
-process.env.CHESSBOX_API_URL ??= 'http://100.79.222.16:3001/trpc';
+process.env.CHESSBOX_API_URL ??= 'https://api.harrytennant.dev/trpc';
 
 export const plugins = [
   new ForkTsCheckerWebpackPlugin({
