@@ -701,3 +701,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** users report the wrong message after launch.
 - **Evidence:** n/a (scope call).
 - **One-liner:** v1 ships with deploy steps only; F4–F7 wait for 2.0.
+
+### D76 · build · Patch the rpm spec template in CI for rpm 4.20: Status: Built · Updated: 2026-12-13
+- **Decision:** Harry 2026-12-13 picked **A1**: a Linux-only step in `release.yml` rewrites `cp -r usr/*` to `cp -r %{_topdir}/BUILD/usr/*` in `electron-installer-redhat` 3.4.0's `resources/spec.ejs` before `make`, and fails if that line is not found.
+- **Why:** the v1.0.0 run on `880ede7` failed: rpm 4.20 on GitHub's Ubuntu runner runs `%install` from `BUILD/<name>-build`, so the tool's relative `usr/*` copy finds nothing. The tool has no option for a custom template (checked: `installer.js:72` hard-codes it; Claude first claimed a `specTemplate` option existed, which was wrong, and the decision was re-asked).
+- **Alternatives rejected:** A2 `patch-package` (new dependency); A3 build on `ubuntu-22.04` (rpm 4.17; breaks again when GitHub retires it); B ship v1 without `.rpm` (fallback if this fails in CI).
+- **Trade-off / risk:** we patch `node_modules` in CI; a tool update that changes the line trips the guard and fails the build loudly.
+- **Revisit if:** electron-installer-redhat fixes this upstream (then delete the step), or the CI run fails on rpm again (then B).
+- **Evidence:** WSL, rpm 4.18.2, with rpm 4.20's directory change simulated: unpatched fails with the CI error (`cp: cannot stat 'usr/*'`), patched builds; patched on plain 4.18 builds `chessbox-desktop-1.0.0-1.x86_64.rpm` holding `/usr/bin/chessbox-desktop` → `ChessBox`; guard exits 1 on a changed template. Real rpm 4.20: TBD (next CI run).
+- **One-liner:** CI rewrites one line of the rpm tool's template so Fedora packages build on rpm 4.20.
