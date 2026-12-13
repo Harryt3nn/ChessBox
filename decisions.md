@@ -692,3 +692,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** genuine users hit the per-IP login limit.
 - **Evidence:** 134 server tests pass, `tsc` clean at `95ce993` (Claude, scratch clone, 2026-12-12). Not deployed yet.
 - **One-liner:** the scan's fixes (login flood limit, strong JWT secret, clean emails, migrations on deploy) are on server main.
+
+### D75 · scope · v1 frozen at R5 + R6; everything else is 2.0: Status: Planned · Updated: 2026-12-13
+- **Decision:** Harry 2026-12-13: "theres no time for new features, everything else is for 2.0". v1 = finish R5 (tunnel, journald, backups, desktop API URL + submodule pointer) and R6 (repo variable, tag, clean install). F4–F7 go to 2.0, F7 included (reverses its 2026-12-12 pull into v1).
+- **Why:** release today; the remaining work is deploy, not code.
+- **Alternatives rejected:** keeping F7 in v1 (small, but still new desktop code to test before a release).
+- **Trade-off / risk:** a user who hits the server's global rate limit sees "can't reach the server" instead of "too many requests".
+- **Revisit if:** users report the wrong message after launch.
+- **Evidence:** n/a (scope call).
+- **One-liner:** v1 ships with deploy steps only; F4–F7 wait for 2.0.

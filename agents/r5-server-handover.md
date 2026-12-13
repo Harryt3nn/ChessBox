@@ -56,6 +56,6 @@ Never open any `.env` file. New variable names go in `.env.example` and the READ
 
 ## Then the desktop (Claude, after step 6 works)
 - `apps/desktop/webpack.plugins.ts:13` default and the dev CSP in `forge.config.ts:40`: Tailscale IP → `https://api.harrytennant.dev` (with `/trpc` in the webpack default).
-- Fix F7 (a bare 429 shows "can't reach the server").
+- ~~Fix F7 (a bare 429 shows "can't reach the server").~~ Moved to 2.0 (D75).
 - Bump the submodule pointer as its own commit.
 - GitHub repo variable `CHESSBOX_API_URL` = `https://api.harrytennant.dev/trpc`, then R6 (tag `v1.0.0`).
