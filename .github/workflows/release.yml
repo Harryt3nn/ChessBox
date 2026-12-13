@@ -52,6 +52,17 @@ jobs:
       - run: npm ci
         working-directory: apps/desktop
 
+      # D76: electron-installer-redhat copies `usr/*` from rpmbuild's working directory, but rpm >= 4.20
+      # runs %install from BUILD/<name>-build, where usr/ isn't. Copy from the fixed staging path instead,
+      # and stop if the template line has changed so the workaround can't silently go stale.
+      - name: Patch the rpm spec template for rpm 4.20
+        if: runner.os == 'Linux'
+        working-directory: apps/desktop
+        run: |
+          spec=node_modules/electron-installer-redhat/resources/spec.ejs
+          grep -q " usr/\* %{buildroot}/usr/" "$spec" || { echo "rpm spec template changed; re-check the rpm 4.20 workaround (D76)"; exit 1; }
+          sed -i 's| usr/\* %{buildroot}/usr/| %{_topdir}/BUILD/usr/* %{buildroot}/usr/|' "$spec"
+
       - run: npm test
         working-directory: apps/desktop
 
