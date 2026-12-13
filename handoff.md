@@ -13,6 +13,11 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-13 late · v1.0.0 RELEASED
+- **Done:** R5 complete (journald drop-in, backups + restore = 4 users, cron, CORS checked). `v1.0.0` published from `main@9da915b` after 3 CI fixes (Linux makers `bin`, rpm 4.20 patch D76, upload files not folders); asset list + sizes in `tasks.md` 📊 Latest.
+- **Next step:** Harry: clean-PC install test (sign up → code → reset → delete). Tell the website agent the release is out → it checks its 3 links and pushes. Then close R6.
+- **Gotchas:** moving a tag: Harry's final `git push origin v1.0.0` silently didn't land twice; check `git ls-remote --tags origin`. "Re-run failed jobs" uses the workflow at the tag's commit, so a workflow fix needs a tag move. WSL scratch clone `~/cbx-repro` (Node 24 + rpm) can be deleted.
+
 ## 2026-12-13 · launch day: desktop on the tunnel, ready to tag
 - **Done:** v1 frozen (D75). Pi live on server `edf8139` through the tunnel. Desktop `main@4c7fc59` pushed: tunnel URL, submodule `edf8139`, release workflow generates the Prisma client (server stopped committing it; without it `tsc` fails). Package build checked. 2.0 items F8–F12 added to `tasks.md` ▶ Next. Website agent waits (Windows asset name has dots, not a space).
 - **Next step:** Harry: journald + backups on the Pi → repo variable `CHESSBOX_API_URL` (web UI; `gh` not signed in) → `git tag v1.0.0 && git push origin v1.0.0` → Claude checks the real asset names → website agent pushes → clean-PC install test.
