@@ -13,6 +13,11 @@ For the next session. One entry per handoff, at most ~15 lines.
 
 ---
 
+## 2026-12-13 · launch day: desktop on the tunnel, ready to tag
+- **Done:** v1 frozen (D75). Pi live on server `edf8139` through the tunnel. Desktop `main@4c7fc59` pushed: tunnel URL, submodule `edf8139`, release workflow generates the Prisma client (server stopped committing it; without it `tsc` fails). Package build checked. 2.0 items F8–F12 added to `tasks.md` ▶ Next. Website agent waits (Windows asset name has dots, not a space).
+- **Next step:** Harry: journald + backups on the Pi → repo variable `CHESSBOX_API_URL` (web UI; `gh` not signed in) → `git tag v1.0.0 && git push origin v1.0.0` → Claude checks the real asset names → website agent pushes → clean-PC install test.
+- **Gotchas:** to type-check locally after a fresh server checkout, run `npx prisma generate --schema=apps/api/prisma/schema.prisma` in `vendor/chessbox-server` (from its root, so `.env` isn't loaded).
+
 ## 2026-12-12 evening · server main reviewed, tunnel reaffirmed
 - **Done:** reviewed server `main@95ce993` (Harry merged his 12-01 deploy branch): 134 tests, `tsc` clean, code fixes logged as D74; its Caddy (ports 80/443) conflicted with D60, so Harry picked A: tunnel stays (D73). JWT secret ≥ 32 chars (Harry). Handover rewritten against `95ce993`.
 - **Next step:** Harry sends `agents/r5-server-handover.md` to the server agent → branch `r5-tunnel` → Claude reviews → Harry's Pi steps → desktop URL + pointer bump → R6 (F7 moved to 2.0, D75).
