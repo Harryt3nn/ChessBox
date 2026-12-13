@@ -29,8 +29,9 @@ const config: ForgeConfig = {
   makers: [
     new MakerSquirrel({}),
     new MakerZIP({}, ['darwin']),
-    new MakerRpm({}),
-    new MakerDeb({}),
+    // Packager names the Linux binary after productName; these makers default to package.json's name
+    new MakerRpm({ options: { bin: 'ChessBox' } }),
+    new MakerDeb({ options: { bin: 'ChessBox' } }),
   ],
   plugins: [
     new AutoUnpackNativesPlugin({}),
