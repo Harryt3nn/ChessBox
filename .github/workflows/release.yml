@@ -45,6 +45,10 @@ jobs:
       # the desktop compiles @chessbox/shared and type-checks against the API's router, so both need their packages
       - run: npm ci
         working-directory: vendor/chessbox-server
+      # the server stopped committing its generated Prisma client (D74); the router's types need it.
+      # Run from the server root like its Dockerfile, so prisma.config.ts (and its dotenv load) is skipped.
+      - run: npx prisma generate --schema=apps/api/prisma/schema.prisma
+        working-directory: vendor/chessbox-server
       - run: npm ci
         working-directory: apps/desktop
 
