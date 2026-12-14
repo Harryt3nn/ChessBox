@@ -64,6 +64,7 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 - D71 (Planned): nightly `pg_dump` (database only) on the Pi at 03:00, kept 7 days; logs never backed up.
 - D72 (Built): account-check timeout stays 8 s (D25 beats the spec's 5 s).
 - D73 (Planned): tunnel stays: the merged Caddy (80/443) is replaced by `cloudflared`; API port unpublished, `TRUST_PROXY=true` = one hop (simplifies D69).
+- D77 (Planned): 2.0 mobile = WeakPoints trainer only (no imports, novelty or builder), after the move to database storage.
 - D76 (Built): CI patches electron-installer-redhat's spec template (fixed `%{_topdir}/BUILD/usr` path) so `.rpm` builds on rpm 4.20; fails loudly if the line changes.
 - D75 (Planned): v1 frozen at R5 + R6; F4–F7 (incl. the 429 message) are 2.0.
 - D74 (Built): pre-launch scan merged on server main: 30 login checks / 15 min per IP (TUNE), JWT secret ≥ 32 chars, emails lowercased by migration, `migrate` service.
@@ -83,7 +84,9 @@ A bare § means this file. `tasks.md` holds the ranked work; `decisions.md` hold
 
 **Pending / Unconfirmed** (*not decided*; each with the condition that decides it):
 - ~~Deadline~~ Resolved 2026-12-04: v1 deadline is **today, 2026-12-04** (Harry: "assume the deadline for all is today"). Registry filled.
-- Storage after MVP: Harry 2026-12-01 wants "full db storage with no filesystem storage" post-MVP (reverses D3). *Decide the schema and migration when MVP ships.*
+- Storage after MVP: Harry 2026-12-01 wants "full db storage with no filesystem storage" post-MVP (reverses D3). *Decide the schema and migration when MVP ships.* Now a prerequisite for D77 (mobile trainer).
+- Mobile platform for D77: PWA (installable web app; no store, weaker on iPhone) vs Capacitor (app-store apps; Apple $99 / year, Google $25 once, review). *Decide when the storage schema is set; v1 download counts inform it.*
+- Mobile ↔ desktop grading conflicts (D77): both can grade one WeakPoints card; merge review logs by time vs last-write-wins. *Decide with the storage schema.*
 - ~~Real user IP behind the tunnel~~ Resolved 2026-12-12: D69. ~~Log deletion~~ Resolved: D70. ~~Backups~~ Resolved: D71.
 
 **Active gates** (date · what must work · what we fall back to if it doesn't):

@@ -710,3 +710,12 @@ The record of design choices, the features added and dropped, and the reasons. R
 - **Revisit if:** electron-installer-redhat fixes this upstream (then delete the step), or the CI run fails on rpm again (then B).
 - **Evidence:** WSL, rpm 4.18.2, with rpm 4.20's directory change simulated: unpatched fails with the CI error (`cp: cannot stat 'usr/*'`), patched builds; patched on plain 4.18 builds `chessbox-desktop-1.0.0-1.x86_64.rpm` holding `/usr/bin/chessbox-desktop` → `ChessBox`; guard exits 1 on a changed template. Real rpm 4.20: TBD (next CI run).
 - **One-liner:** CI rewrites one line of the rpm tool's template so Fedora packages build on rpm 4.20.
+
+### D77 · scope · ChessBox mobile = a WeakPoints trainer, in 2.0, after the storage move: Status: Planned · Updated: 2026-12-14
+- **Decision:** Harry 2026-12-14: "there could be a chessbox mobile thats an accompanying trainer as apart of 2.0. when i switch to no local storage. This wouldnt be the engine to import or extract data, but be just for training weakpoints based on sessions from the desktop app". Mobile trains WeakPoints only; importing games, novelty runs and building repertoires stay on the desktop. It comes after 2.0's move to database storage (§0 Pending), which it depends on.
+- **Why:** all user data is local files today (D3), so a phone can't see it until it lives on the server; drills suit a phone, the builder and 8,000-game novelty runs don't. Code measured 2026-12-14: ~8,100 non-test lines, ~5,200 of them React UI / chess logic that carries over, 26 IPC calls, ~1,100 lines of file storage.
+- **Alternatives rejected:** a full mobile copy of the desktop (thumb-unfriendly builder, heavy engine runs); building mobile before the storage move (no data to train on).
+- **Trade-off / risk:** desktop and phone can both grade the same card, so the review log needs a sync rule. Platform not chosen yet (PWA vs Capacitor app; see §0 Pending).
+- **Revisit if:** the storage move slips, or v1 download counts say nobody but Harry uses ChessBox.
+- **Evidence:** TBD (measure after the storage move).
+- **One-liner:** 2.0 brings a phone companion for WeakPoints drills, fed by what the desktop app imports and finds.
